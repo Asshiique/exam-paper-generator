@@ -238,7 +238,7 @@ function renderPreview() {
   if (state.subject) html += `<h2 class="paper-subject">${esc(state.subject)}</h2>`;
   html += `<div class="meta">
       <div class="meta-left">
-        <div><strong>CLASS:</strong> ${esc(state.className)}</div>
+        <div><strong>CLASS:</strong> ${esc(romanClass(state.className))}</div>
       </div>
       <div class="meta-right">
         <div><strong>TIME:</strong> ${esc(state.time)}</div>
@@ -1064,7 +1064,7 @@ $("#btn-word")?.addEventListener("click", () => {
   if (state.subject)
     body += `<p style="text-align:center;font-size:${hs - 1}pt;font-weight:bold;text-transform:uppercase;margin:0 0 12pt">${esc(state.subject)}</p>`;
   body += `<table width="100%"><tr>
-    <td align="left"><b>CLASS:</b> ${esc(state.className)}</td>
+    <td align="left"><b>CLASS:</b> ${esc(romanClass(state.className))}</td>
     <td align="right"><b>TIME:</b> ${esc(state.time)}<br><b>MARK:</b> ${esc(state.maxMarks)}</td>
   </tr></table>`;
   if (state.answerInPaper)
@@ -1188,3 +1188,28 @@ $("#btn-new-paper")?.addEventListener("click", () => {
           update(); setView("paper"); window.scrollTo({top:0,behavior:"smooth"}); }
     }, 1500);
   }));
+
+// Auto-check for new version, no manual refresh needed
+(async () => {
+  try {
+    const html = await (await fetch(location.pathname, { cache: "no-store" })).text();
+    const latest = html.match(/app\.js\?v=(\d+)/)?.[1];
+    const current = document.querySelector('script[src*="app.js"]')?.src.match(/v=(\d+)/)?.[1];
+    if (latest && current && Number(latest) > Number(current)) {
+      const bar = document.createElement("button");
+      bar.textContent = "🔄 New update ready — tap to refresh";
+      bar.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:9999;background:#16a34a;color:#fff;padding:14px;font-size:17px;font-weight:700;border:0";
+      bar.onclick = () => location.reload();
+      document.body.appendChild(bar);
+    }
+  } catch {}
+})();
+
+function romanClass(v) {
+  const n = parseInt(String(v).trim(), 10);
+  if (!n || String(n) !== String(v).trim()) return String(v || "");
+  const table = [[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];
+  let out = "", x = n;
+  for (const [num, sym] of table) while (x >= num) { out += sym; x -= num; }
+  return out;
+}
