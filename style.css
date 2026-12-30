@@ -244,3 +244,7 @@ label { font-size: 1rem; }
 .hero-card strong{display:block;font-size:1.12rem;margin:.3rem 0}
 .hero-card small{opacity:.85;line-height:1.35;display:block}
 @media(max-width:700px){.hero-menu{grid-template-columns:1fr 1fr;padding:0 .8rem}}
+
+.file-row{display:flex;justify-content:space-between;align-items:center;gap:.8rem;
+  background:#fff;border:1px solid #d4dae1;border-radius:10px;padding:.6rem .8rem;margin:.4rem 0}
+.file-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

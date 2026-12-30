@@ -817,8 +817,38 @@ async function ocrImage(file, status, n, total) {
   return data.text;
 }
 
-$("#lesson-file")?.addEventListener("change", async (event) => {
-  const files = [...event.target.files];
+let lessonQueue = [];
+function renderLessonQueue() {
+  const host = $("#lesson-file-list");
+  const readBtn = $("#btn-read-files");
+  if (!lessonQueue.length) { host.innerHTML = ""; readBtn.hidden = true; return; }
+  host.innerHTML = "<p class='hint'><b>Selected files:</b> tap ✕ to remove a file.</p>" +
+    lessonQueue.map((f, idx) =>
+      `<div class="file-row"><span>📄 ${esc(f.name)}</span>
+       <button type="button" class="danger-outline" data-remove="${idx}">✕ Remove</button></div>`).join("") +
+    `<button type="button" class="danger-outline" id="btn-clear-files">Remove all files</button>`;
+  readBtn.hidden = false;
+  host.querySelectorAll("[data-remove]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      lessonQueue.splice(Number(btn.dataset.remove), 1);
+      renderLessonQueue();
+    }));
+  host.querySelector("#btn-clear-files")?.addEventListener("click", () => {
+    lessonQueue = []; renderLessonQueue();
+    $("#lesson-status").textContent = "";
+  });
+}
+
+$("#lesson-file")?.addEventListener("change", (event) => {
+  lessonQueue.push(...event.target.files);
+  event.target.value = "";
+  renderLessonQueue();
+  $("#lesson-status").textContent =
+    `${lessonQueue.length} file(s) selected. Remove any wrong file, then tap "Read these files".`;
+});
+
+$("#btn-read-files")?.addEventListener("click", async () => {
+  const files = lessonQueue;
   if (!files.length) return;
   const status = $("#lesson-status");
   const parts = [];
@@ -836,12 +866,12 @@ $("#lesson-file")?.addEventListener("change", async (event) => {
     if (!text) { status.textContent = "Sorry, I could not read text from those files. Try clearer photos."; return; }
     const existing = $("#lesson-box").value.trim();
     $("#lesson-box").value = existing ? existing + "\n" + text : text;
+    lessonQueue = []; renderLessonQueue();
     status.textContent = "✅ Lesson read successfully. Add more files if needed, then tap the green button below to make questions.";
     $("#btn-generate").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (err) {
-    status.textContent = "Sorry, I could not read that file. Try a Word/PDF file or clearer photos.";
+    status.textContent = "Sorry, I could not read that file. Remove it and try again, or use clearer photos.";
   }
-  event.target.value = "";
 });
 
 // ---------- Kindergarten / LKG / UKG paper ----------

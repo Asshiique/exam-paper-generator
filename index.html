@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1d6f5c">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 <header class="app-header">
@@ -95,6 +95,9 @@
       <p class="hint">You can select <b>many PDFs or many photos</b> together. If your phone selects only one, upload again — new files will be <b>added</b> to the lesson, not replaced.
       We will read the text from the photos for you.
       <span lang="ml">പാഠപുസ്തകത്തിന്റെ ഫോട്ടോകൾ അയക്കാം.</span></p>
+      <div id="lesson-file-list"></div>
+      <button id="btn-read-files" type="button" class="primary big-btn" hidden>
+        📖 Read these files</button>
       <p id="lesson-status" class="hint" role="status"></p>
       <button id="btn-generate" type="button" class="primary big-btn">
         ✨ Make questions from my lesson</button>
@@ -252,7 +255,7 @@
   </div>
 </template>
 
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 <script data-goatcounter="https://ashiique-teacher-tools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
