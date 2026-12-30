@@ -293,3 +293,9 @@ input[type="file"]{padding:1rem;background:#eef6f2;border:2px dashed var(--accen
 .paper .meta{display:flex;justify-content:space-between;align-items:flex-start;width:100%}
 .paper .meta-left{text-align:left}
 .paper .meta-right{text-align:right;margin-left:auto}
+
+.paper{padding-top:1.2rem}
+.paper h1,.paper h2{margin:0;line-height:1.25}
+.paper-subject{margin:0 0 .4rem}
+.paper .meta{margin-top:.2rem;line-height:1.35}
+.paper h3.section-title{margin-top:.8rem}
