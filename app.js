@@ -1292,16 +1292,6 @@ $("#btn-new-paper")?.addEventListener("click", () => {
   update(); setView("paper"); window.scrollTo({top:0,behavior:"smooth"});
 });
 
-// After download: ask to clean and start next paper
-["pv-pdf","pv-word","btn-print-paper","btn-word"].forEach(id =>
-  document.getElementById(id)?.addEventListener("click", () => {
-    setTimeout(() => {
-        { state = { ...blankPaper(), school: state.school, font: state.font,
-            textSize: state.textSize, headingSize: state.headingSize };
-          update(); setView("paper"); window.scrollTo({top:0,behavior:"smooth"}); }
-    }, 1500);
-  }));
-
 // Auto-check for new version, no manual refresh needed
 (async () => {
   try {
