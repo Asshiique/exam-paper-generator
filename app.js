@@ -834,8 +834,9 @@ $("#lesson-file")?.addEventListener("change", async (event) => {
     }
     const text = parts.join("\n").trim();
     if (!text) { status.textContent = "Sorry, I could not read text from those files. Try clearer photos."; return; }
-    $("#lesson-box").value = text;
-    status.textContent = "✅ Lesson read successfully. Now tap the green button below to make questions.";
+    const existing = $("#lesson-box").value.trim();
+    $("#lesson-box").value = existing ? existing + "\n" + text : text;
+    status.textContent = "✅ Lesson read successfully. Add more files if needed, then tap the green button below to make questions.";
     $("#btn-generate").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (err) {
     status.textContent = "Sorry, I could not read that file. Try a Word/PDF file or clearer photos.";
