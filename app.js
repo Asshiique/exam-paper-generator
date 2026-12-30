@@ -1055,15 +1055,44 @@ $("#btn-maths")?.addEventListener("click", () => {
   setView("paper"); scrollToEl("#preview-wrap");
 });
 
-// ---------- Word download ----------
+// ---------- Word download (structured, format-safe) ----------
 $("#btn-word")?.addEventListener("click", () => {
-  setView("paper");
-  const paper = document.querySelector("#preview")?.innerHTML || "";
+  const ts = state.textSize || 14, hs = state.headingSize || 16;
+  let body = "";
+  body += `<p style="text-align:center;font-size:${hs}pt;font-weight:bold;text-transform:uppercase;margin:0">${esc(state.school)}</p>`;
+  body += `<p style="text-align:center;font-size:${hs}pt;font-weight:bold;text-transform:uppercase;margin:0">${esc(state.exam)}</p>`;
+  if (state.subject)
+    body += `<p style="text-align:center;font-size:${hs - 1}pt;font-weight:bold;text-transform:uppercase;margin:0 0 12pt">${esc(state.subject)}</p>`;
+  body += `<table width="100%"><tr>
+    <td align="left"><b>CLASS:</b> ${esc(state.className)}</td>
+    <td align="right"><b>TIME:</b> ${esc(state.time)}<br><b>MARK:</b> ${esc(state.maxMarks)}</td>
+  </tr></table>`;
+  if (state.answerInPaper)
+    body += `<p><b>Name:</b> ________________________ &nbsp; <b>Class:</b> __________ &nbsp; <b>Roll No:</b> __________</p>`;
+  state.sections.filter(sec => sec.questions.some(q => q.text.trim())).forEach((section, si) => {
+    body += `<table width="100%" style="margin-top:14pt"><tr>
+      <td align="left"><b>${LETTERS[si] || si + 1}. ${esc(section.title.toUpperCase())}</b></td>
+      <td align="right"><b>(${sectionMarks(section)} MARKS)</b></td></tr></table>`;
+    if (section.instruction)
+      body += `<p style="margin:2pt 0"><i>${esc(section.instruction)}</i></p>`;
+    section.questions.filter(q => q.text.trim()).forEach((q, qi) => {
+      body += `<p style="margin:8pt 0 2pt">${qi + 1}. ${esc(q.text)}</p>`;
+      if (q.type === "mcq" && q.options.trim())
+        q.options.split("\n").map(o => o.trim()).filter(Boolean).forEach((o, oi) =>
+          body += `<p style="margin:0 0 0 24pt">(${String.fromCharCode(97 + oi)}) ${esc(o)}</p>`);
+      const lines = state.answerInPaper
+        ? ({ mcq: 1, fill: 1, short: 3, long: 8, code: 8 })[q.type] || 0
+        : ({ short: 2, long: 6, code: 8 })[q.type] || 0;
+      for (let n = 0; n < lines; n++)
+        body += `<p style="border-bottom:1px solid #999;margin:18pt 0 0">&nbsp;</p>`;
+    });
+  });
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">
 <head><meta charset="utf-8"><title>Question Paper</title>
-<style>body{font-family:"Times New Roman",serif;font-size:${state.textSize || 14}pt}
-h1,h2{text-align:center;text-transform:uppercase;font-size:${state.headingSize || 16}pt}</style></head>
-<body>${paper}</body></html>`;
+<style>@page{size:A4;margin:18mm 16mm}
+body{font-family:"Times New Roman",serif;font-size:${ts}pt;line-height:1.5}
+table{border-collapse:collapse}td{font-size:${ts}pt}</style></head>
+<body>${body}</body></html>`;
   const blob = new Blob(["\ufeff" + html], { type: "application/msword" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
