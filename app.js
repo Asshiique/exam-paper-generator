@@ -1228,7 +1228,7 @@ function applyTellEdit(raw) {
   else if ((m = low.match(/class\s*(?:to|=)?\s*([0-9]+|[ivx]+)/))) { state.className = m[1].toUpperCase(); done = "Class changed to " + state.className; }
   else if ((m = t.match(/subject\s*(?:to|=)?\s*(.+)/i))) { state.subject = m[1].trim(); done = "Subject changed to " + state.subject; }
   else if ((m = t.match(/school\s*(?:name\s*)?(?:to|=)?\s*(.+)/i))) { state.school = m[1].trim(); done = "School name changed"; }
-  else if ((m = low.match(/marks?\s*(?:to|=)?\s*(\d+)/))) { state.maxMarks = m[1]; done = "Total marks changed to " + m[1]; }
+  else if ((m = low.match(/(?:change\s+)?(?:total\s+)?marks?\s*(?:to|=)?\s*(\d+)/))) { state.maxMarks = m[1]; done = "Total marks changed to " + m[1]; }
   else if ((m = low.match(/time\s*(?:to|=)?\s*(.+)/))) { state.time = m[1].trim(); done = "Time changed to " + state.time; }
   else if (/font.*(big|bigger|increase)|bigger/.test(low)) { state.textSize = Math.min(16, (state.textSize || 14) + 1); done = "Text size " + state.textSize; }
   else if (/font.*(small|smaller|decrease)|smaller/.test(low)) { state.textSize = Math.max(11, (state.textSize || 14) - 1); done = "Text size " + state.textSize; }
