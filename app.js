@@ -579,18 +579,50 @@ async function docxToText(file) {
   throw new Error("document.xml not found");
 }
 
+
+// ---------- PDF upload: extract text with PDF.js (loaded only when needed) ----------
+async function pdfToText(file) {
+  if (!window.pdfjsLib) {
+    await new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+      script.onload = resolve; script.onerror = reject;
+      document.head.appendChild(script);
+    });
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
+  const data = await file.arrayBuffer();
+  const pdf = await window.pdfjsLib.getDocument({ data }).promise;
+  let out = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const content = await page.getTextContent();
+    let lastY = null, line = "";
+    for (const item of content.items) {
+      const y = Math.round(item.transform[5]);
+      if (lastY !== null && Math.abs(y - lastY) > 2) { out.push(line.trim()); line = ""; }
+      line += item.str + " ";
+      lastY = y;
+    }
+    if (line.trim()) out.push(line.trim());
+  }
+  return out.filter(Boolean).join("\n");
+}
+
 $("#word-file")?.addEventListener("change", async (event) => {
   const file = event.target.files[0];
   if (!file) return;
   try {
-    const text = file.name.toLowerCase().endsWith(".txt")
-      ? await file.text()
+    const lower = file.name.toLowerCase();
+    const text = lower.endsWith(".txt") ? await file.text()
+      : lower.endsWith(".pdf") ? await pdfToText(file)
       : await docxToText(file);
     if (!text.trim()) { alert("Sorry, I could not read questions from that file."); return; }
     $("#paste-box").value = text;
     $("#btn-fix-paper").click();
   } catch (err) {
-    alert("Sorry, I could not read that file. Please use a .docx Word file, or copy and paste the questions.");
+    alert("Sorry, I could not read that file. Please use a .docx or PDF file, or copy and paste the questions.");
   }
   event.target.value = "";
 });
