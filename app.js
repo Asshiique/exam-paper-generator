@@ -839,7 +839,7 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
   const mcq = [], fill = [], tf = [], short = [];
   for (let i = 0; i < nMcq; i++) {
     const { key, text: q } = blank(next());
-    const opts = [key, ...distractors(key, i * 13 + 3), ...distractors(key, i * 7 + 20)].slice(0,4);
+    const opts = [...new Set([key, ...distractors(key, i * 13 + 3), ...distractors(key, i * 7 + 20)])].slice(0,4); while(opts.length<4) opts.push("None of these");
     const order = opts.map((_,j)=>opts[(i+j)%opts.length]);
     const letter = "abcd"[order.indexOf(key)];
     mcq.push({ type: "mcq", marks: 1, text: q, options: order.join("\n"), answer: `(${letter}) ${key}`, image: "" });
