@@ -869,7 +869,7 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
   if (short.length) short[short.length - 1].marks += shortMarks - nShort * 2;
   const sections = [
     { title: T.mcq, instruction: T.mcqI, questions: mcq },
-    { title: T.fill, instruction: T.fillI + (fill.length ? " Word bank: " + fill.map(q=>q.answer).sort().join(", ") + "." : ""), questions: fill },
+    { title: T.fill, instruction: T.fillI + (document.querySelector("#gen-wordbank")?.checked && fill.length ? " Word bank: " + fill.map(q=>q.answer).sort().join(", ") + "." : ""), questions: fill },
     { title: T.tf, instruction: T.tfI, questions: tf },
     { title: T.ans, instruction: T.ansI, questions: short }
   ].filter(s => s.questions.length);
