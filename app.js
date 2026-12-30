@@ -132,11 +132,11 @@ function renderEditor() {
 
     const title = node.querySelector(".s-title");
     title.value = section.title;
-    title.addEventListener("input", () => { section.title = title.value; update(); });
+    title.addEventListener("input", () => { section.title = title.value; update(false); });
 
     const instruction = node.querySelector(".s-instruction");
     instruction.value = section.instruction;
-    instruction.addEventListener("input", () => { section.instruction = instruction.value; update(); });
+    instruction.addEventListener("input", () => { section.instruction = instruction.value; update(false); });
 
     const qHost = node.querySelector(".questions-editor");
     section.questions.forEach((q, qi) => {
