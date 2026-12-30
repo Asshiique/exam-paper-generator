@@ -1098,7 +1098,7 @@ td{font-size:${ts}pt;border:none;padding:0;vertical-align:top}</style></head>
   const blob = new Blob(["\ufeff" + html], { type: "application/msword" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "question-paper.doc";
+  a.download = paperFileName() + ".doc";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 });
@@ -1159,3 +1159,14 @@ $("#pv-pdf")?.addEventListener("click", () => $("#btn-print-paper")?.click());
 $("#pv-print")?.addEventListener("click", () => $("#btn-print-only")?.click());
 $("#pv-word")?.addEventListener("click", () => $("#btn-word")?.click());
 $("#pv-answers")?.addEventListener("click", () => $("#btn-print-key")?.click());
+
+// ---------- Correct download file name ----------
+function paperFileName() {
+  const parts = [state.className && ("Class " + state.className), state.subject, state.exam]
+    .filter(Boolean).join(" - ").replace(/[\\/:*?"<>|]/g, "").trim();
+  return parts || "Question Paper";
+}
+["btn-print-paper","btn-print-only","pv-pdf","pv-print"].forEach(id =>
+  document.getElementById(id)?.addEventListener("click", () => { document.title = paperFileName(); }, true));
+["btn-print-key","pv-answers"].forEach(id =>
+  document.getElementById(id)?.addEventListener("click", () => { document.title = paperFileName() + " - Answers"; }, true));
