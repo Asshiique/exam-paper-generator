@@ -1202,6 +1202,8 @@ function applyTellEdit(raw) {
     const idx = "abc123".indexOf(m[1].toLowerCase()) % 3;
     if (state.sections[idx]) { state.sections[idx].title = m[2].trim(); done = "Section name changed to " + m[2].trim(); }
   }
+  else if ((m = t.match(/(?:change\s+)?school\s*(?:name\s*)?(?:to|=)?\s*(.+)/i))) { state.school = m[1].trim(); done = "School name changed"; }
+  else if ((m = t.match(/(?:change\s+)?subject\s*(?:to|=)?\s*(.+)/i))) { state.subject = m[1].trim(); done = "Subject changed to " + state.subject; }
   else if ((m = t.match(/exam\s*(?:name\s*)?(?:to|=)?\s*(.+)/i))) { state.exam = m[1].trim(); done = "Exam changed to " + state.exam; }
   else if ((m = t.match(/change\s+(.+?)\s+to\s+(.+)/i))) {
     const from = m[1].trim(), to = m[2].trim();
