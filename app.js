@@ -767,6 +767,7 @@ function keywordsOf(sentence) {
      !/^(chapter|introduction|notes|class|simple|popular)$/i.test(w)));
 }
 function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
+  const seed = Math.floor(Math.random()*1000);
   const LANGS = {
     ml: { mcq: "ശരിയായ ഉത്തരം തിരഞ്ഞെടുക്കുക", mcqI: "ശരിയായ ഉത്തരം തിരഞ്ഞെടുക്കുക.",
       fill: "വിട്ടുപോയ ഭാഗം പൂരിപ്പിക്കുക", fillI: "അനുയോജ്യമായ വാക്ക് ഉപയോഗിച്ച് പൂരിപ്പിക്കുക.",
@@ -798,7 +799,7 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
   };
   const sentences = lessonSentences(text);
   const seenS = new Set(), seenK = new Set();
-  const usable = sentences.map(s => ({ s, keys: keywordsOf(s) })).filter(x => {
+  sentences.sort(()=>Math.random()-0.5); const usable = sentences.map(s => ({ s, keys: keywordsOf(s) })).filter(x => {
     if (!x.keys.length || seenS.has(x.s) || seenK.has(x.keys[0].toLowerCase())) return false;
     seenS.add(x.s); seenK.add(x.keys[0].toLowerCase()); return true;
   });
@@ -1157,7 +1158,7 @@ function regenerateSection(sec, typeName) {
   let text = $("#lesson-box")?.value || localStorage.getItem("saved-lesson") || "";
   if (text.trim().length < 80) text = state.sections.flatMap(x=>x.questions.map(q=>q.text+" "+(q.answer||""))).join(". ") + ". " + text;
   const sentences = lessonSentences(text);
-  const usable = sentences.map(x => ({ s: x, keys: keywordsOf(x) })).filter(x => x.keys.length);
+  sentences.sort(()=>Math.random()-0.5); const usable = sentences.map(x => ({ s: x, keys: keywordsOf(x) })).filter(x => x.keys.length);
   if (usable.length < 2) return false;
   const count = Math.max(1, sec.questions.length);
   const sectionTotal = sec.questions.reduce((t,q)=>t+(Number(q.marks)||0),0) || count;
