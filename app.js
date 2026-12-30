@@ -1337,7 +1337,7 @@ function saveToHistory() {
     const snap = JSON.stringify(state);
     if (list[0]?.snap === snap) return;
     list.unshift({ name, when: new Date().toLocaleString("en-IN"), snap });
-    localStorage.setItem(key, JSON.stringify(list.slice(0, 10)));
+    localStorage.setItem(key, JSON.stringify(list.slice(0, 5)));
     renderHistory();
   } catch {}
 }
