@@ -930,7 +930,7 @@ $("#lesson-file")?.addEventListener("change", (event) => {
 });
 
 $("#btn-read-files")?.addEventListener("click", async () => {
-  const files = lessonQueue;
+  const files = lessonQueue.filter(f => !f._read);
   if (!files.length) return;
   const status = $("#lesson-status");
   const parts = [];
@@ -954,7 +954,8 @@ $("#btn-read-files")?.addEventListener("click", async () => {
       files.forEach(f => { if (!names.includes(f.name)) names.push(f.name); });
       localStorage.setItem("saved-lesson-files", JSON.stringify(names));
     } catch {}
-    lessonQueue = []; renderLessonQueue(); renderSavedLesson();
+    files.forEach(f => f._read = true);
+    renderLessonQueue();
     status.textContent = "✅ Lesson read and saved in your personal place. Add more files if needed, then tap the green button below to make questions.";
     $("#btn-generate").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (err) {
@@ -1323,7 +1324,7 @@ function renderSavedLesson() {
   if (!host) return;
   let names = [];
   try { names = JSON.parse(localStorage.getItem("saved-lesson-files") || "[]"); } catch {}
-  if (names.length && !lessonQueue.length)
+  if (names.length && !lessonQueue.length && host)
     host.innerHTML = "<p class='hint'><b>📁 Your saved chapter files:</b></p>" +
       names.map(n => `<div class="file-row"><span>📄 ${esc(n)}</span></div>`).join("") +
       `<button type="button" class="danger-outline" id="btn-clear-lesson">Clear saved lesson</button>`;
