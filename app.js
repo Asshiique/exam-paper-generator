@@ -1154,7 +1154,7 @@ $("#btn-print-only")?.addEventListener("click", () => { setView("paper"); window
 
 
 function regenerateSection(sec, typeName) {
-  const text = $("#lesson-box")?.value || "";
+  const text = $("#lesson-box")?.value || localStorage.getItem("saved-lesson") || "";
   const sentences = lessonSentences(text);
   const usable = sentences.map(x => ({ s: x, keys: keywordsOf(x) })).filter(x => x.keys.length);
   if (usable.length < 2) return false;
