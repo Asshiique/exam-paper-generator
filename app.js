@@ -1170,3 +1170,10 @@ function paperFileName() {
   document.getElementById(id)?.addEventListener("click", () => { document.title = paperFileName(); }, true));
 ["btn-print-key","pv-answers"].forEach(id =>
   document.getElementById(id)?.addEventListener("click", () => { document.title = paperFileName() + " - Answers"; }, true));
+
+$("#btn-new-paper")?.addEventListener("click", () => {
+  if (!confirm("Start a new paper? Current questions will be cleaned. Download first if you need it.\n\nപുതിയ ചോദ്യപേപ്പർ തുടങ്ങണോ?")) return;
+  state = { ...blankPaper(), school: state.school, font: state.font,
+            textSize: state.textSize, headingSize: state.headingSize };
+  update(); setView("paper"); window.scrollTo({top:0,behavior:"smooth"});
+});
