@@ -724,14 +724,17 @@ const STOPWORDS = new Set(("the a an and or but if then else of at by for with a
 
 function lessonSentences(text) {
   return text.replace(/\s+/g, " ").match(/[^.!?]+[.!?]+/g)?.map(x => x.trim())
-    .filter(x => { const w = x.split(" ").length; return w >= 5 && w <= 28; }) || [];
+    .filter(x => { const w = x.split(" ").length;
+      return w >= 5 && w <= 28 &&
+        !/chapter\s*\d|simple notes|notes for class|introduction to|table of contents/i.test(x); }) || [];
 }
 function keywordsOf(sentence) {
   const words = sentence.replace(/[.,!?;:"'()]/g, "").split(/\s+/);
   return words.filter((w, idx) =>
     /^\d/.test(w) ||
     (idx > 0 && /^[A-Z][a-z]+$/.test(w)) ||
-    (w.length >= 7 && !STOPWORDS.has(w.toLowerCase())));
+    (w.length >= 7 && !STOPWORDS.has(w.toLowerCase()) &&
+     !/^(chapter|introduction|notes|class|simple|popular)$/i.test(w)));
 }
 function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
   const LANGS = {
