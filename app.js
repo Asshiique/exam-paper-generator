@@ -124,7 +124,7 @@ function renderEditor() {
   const tplSection = $("#tpl-section");
   const tplQuestion = $("#tpl-question");
 
-  state.sections.forEach((section, si) => {
+  state.sections.filter(sec => sec.questions.some(q => q.text.trim())).forEach((section, si) => {
     const node = tplSection.content.firstElementChild.cloneNode(true);
     node.querySelector("legend").textContent =
       `Section ${LETTERS[si] || si + 1} — ${sectionMarks(section)} marks`;
@@ -235,10 +235,10 @@ function renderPreview() {
   if (isKey) html += `<p class="key-note">ANSWER KEY — FOR TEACHER ONLY<br>Do not print this page for students.</p>`;
   html += `<h1>${esc(state.school)}</h1>`;
   html += `<h2>${esc(state.exam)}</h2>`;
+  if (state.subject) html += `<h2 class="paper-subject">${esc(state.subject)}</h2>`;
   html += `<div class="meta">
       <div class="meta-left">
         <div><strong>CLASS:</strong> ${esc(state.className)}</div>
-        <div class="subject">${esc(state.subject)}</div>
       </div>
       <div class="meta-right">
         <div><strong>TIME:</strong> ${esc(state.time)}</div>
@@ -253,14 +253,14 @@ function renderPreview() {
     </div>`;
   }
 
-  state.sections.forEach((section, si) => {
+  state.sections.filter(sec => sec.questions.some(q => q.text.trim())).forEach((section, si) => {
     html += `<h3 class="section-title"><span>${LETTERS[si] || si + 1}. ${esc(section.title)}</span>
              <span>(${sectionMarks(section)} marks)</span></h3>`;
     if (section.instruction &&
         !section.instruction.toLowerCase().includes(section.title.toLowerCase().slice(0, 12)))
-      html += `<p class="instruction">${esc(section.instruction)}</p>`;
+      html += `<p class="instruction">${esc(section.instruction.replace(/\(\s*\d+\s*[*x]\s*\d+\s*=\s*\d+\s*\)/i, "").trim())}</p>`;
     html += `<ol class="questions">`;
-    section.questions.forEach((q) => {
+    section.questions.filter(q => q.text.trim()).forEach((q) => {
       html += `<li>${esc(q.text)}`;
       if (q.image) html += `<div><img class="q-image" src="${q.image}" alt="Question image"></div>`;
       if (q.type === "mcq" && q.options.trim()) {
@@ -343,7 +343,7 @@ $("#btn-sample").addEventListener("click", () => {
   state = samplePaper();
   update();
   alert("This is a SAMPLE paper (example only). Change school name and questions in Steps 2 and 3 to make it yours.\n\nഇത് സാമ്പിൾ മാത്രമാണ്.");
-  scrollToEl("#preview-wrap");
+  setView("paper"); scrollToEl("#preview-wrap");
 });
 
 $("#btn-clear").addEventListener("click", () => {
@@ -395,7 +395,7 @@ update();
 /* ---------------- Mobile quick actions + PWA ---------------- */
 const scrollToEl = (sel) => document.querySelector(sel)?.scrollIntoView({ behavior: "smooth", block: "start" });
 $("#mb-edit")?.addEventListener("click", () => scrollToEl("#editor"));
-$("#mb-preview")?.addEventListener("click", () => { setView("paper"); scrollToEl("#preview-wrap"); });
+$("#mb-preview")?.addEventListener("click", () => { setView("paper"); setView("paper"); scrollToEl("#preview-wrap"); });
 $("#mb-print")?.addEventListener("click", () => { setView("paper"); window.print(); });
 $("#mb-share")?.addEventListener("click", async () => {
   const shareData = {
@@ -512,7 +512,8 @@ function parsePastedPaper(raw) {
       if (mm) { marks = Number(mm[1]); text = text.replace(mm[0], "").trim(); }
       // options on the same line as the question
       let options = "";
-      const optIdx = text.search(/\(a\)\s/i);
+      let optIdx = text.search(/\(a\)\s/i);
+      if (optIdx < 0) optIdx = text.search(/\ba\)\s/i);
       if (optIdx > 0) {
         const parts = splitOptions(text.slice(optIdx));
         if (parts) { options = parts.join("\n"); text = text.slice(0, optIdx).trim(); }
@@ -715,7 +716,7 @@ $("#btn-fix-paper")?.addEventListener("click", () => {
     sections: parsed.sections
   };
   update();
-  scrollToEl("#preview-wrap");
+  setView("paper"); scrollToEl("#preview-wrap");
 });
 
 // ---------- Make questions from lesson text ----------
@@ -869,7 +870,7 @@ $("#btn-generate")?.addEventListener("click", () => {
     $("#f-school")?.focus();
   } else {
     alert("Your paper is ready with your school details. Check questions in Step 3, then download in Step 4.");
-    scrollToEl("#preview-wrap");
+    setView("paper"); scrollToEl("#preview-wrap");
   }
 });
 
@@ -1001,7 +1002,7 @@ $("#btn-kg")?.addEventListener("click", () => {
   state = { ...state, className: cls, subject: cls === "Kindergarten" ? "Activity" : "English",
             maxMarks: total, answerInPaper: true, sections };
   update();
-  scrollToEl("#preview-wrap");
+  setView("paper"); scrollToEl("#preview-wrap");
   alert(`${cls} paper is ready with name lines and big letters. Check it, add pictures if you like, then download in Step 4.`);
 });
 
@@ -1048,7 +1049,7 @@ $("#btn-maths")?.addEventListener("click", () => {
   state = { ...state, maxMarks: count,
     sections: [{ title: "Do the following sums", instruction: "Write the answer.", questions }] };
   update();
-  scrollToEl("#preview-wrap");
+  setView("paper"); scrollToEl("#preview-wrap");
 });
 
 // ---------- Word download ----------
@@ -1067,3 +1068,5 @@ h1,h2{text-align:center;text-transform:uppercase;font-size:${state.headingSize |
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 });
+
+$("#btn-print-only")?.addEventListener("click", () => { setView("paper"); window.print(); });

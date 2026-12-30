@@ -277,3 +277,11 @@ input[type="file"]{padding:1rem;background:#eef6f2;border:2px dashed var(--accen
 
 :root{--paper-font:"Times New Roman",Times,serif}
 .paper{font-family:var(--paper-font)}
+
+@media print{
+  .hero-menu,.back-top,.mobile-bar,.app-header,.editor,.preview-tabs,.app-footer,
+  .sample-banner{display:none !important}
+}
+
+.paper-subject{text-align:center;text-transform:uppercase;margin:.15rem 0 .6rem;
+  font-size:calc(var(--paper-heading) - 1pt)}
