@@ -264,7 +264,7 @@ function renderPreview() {
       </div>
       <div class="meta-right">
         <div><strong>TIME:</strong> ${esc(state.time)}</div>
-        ${state.maxMarks !== "" ? `<div><strong>MARK:</strong> ${esc(state.maxMarks)}</div>` : ""}
+        ${state.maxMarks !== "" ? `<div><strong>MARKS:</strong> ${esc(state.maxMarks)}</div>` : ""}
       </div>
     </div>`;
   if (state.answerInPaper && !isKey) {
@@ -755,7 +755,7 @@ function keywordsOf(sentence) {
   return words.filter((w, idx) =>
     /^\d/.test(w) ||
     (idx > 0 && /^[A-Z][a-z]+$/.test(w)) ||
-    (w.length >= 7 && !STOPWORDS.has(w.toLowerCase()) &&
+    (w.length >= 5 && w.length <= 12 && !STOPWORDS.has(w.toLowerCase()) &&
      !/^(chapter|introduction|notes|class|simple|popular)$/i.test(w)));
 }
 function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
@@ -789,7 +789,11 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
     true: "True", false: "False"
   };
   const sentences = lessonSentences(text);
-  const usable = sentences.map(s => ({ s, keys: keywordsOf(s) })).filter(x => x.keys.length);
+  const seenS = new Set(), seenK = new Set();
+  const usable = sentences.map(s => ({ s, keys: keywordsOf(s) })).filter(x => {
+    if (!x.keys.length || seenS.has(x.s) || seenK.has(x.keys[0].toLowerCase())) return false;
+    seenS.add(x.s); seenK.add(x.keys[0].toLowerCase()); return true;
+  });
   if (usable.length < 4) return null;
   const allKeys = [...new Set(usable.flatMap(x => x.keys))];
   const pick = (arr, seed) => arr[Math.abs(seed) % arr.length];
@@ -1099,7 +1103,7 @@ $("#btn-word")?.addEventListener("click", () => {
     body += `<p style="text-align:center;font-size:${hs - 1}pt;font-weight:bold;text-transform:uppercase;margin:0 0 12pt">${esc(state.subject)}</p>`;
   body += `<table width="100%"><tr>
     <td align="left"><b>CLASS:</b> ${esc(romanClass(state.className))}</td>
-    <td align="right"><b>TIME:</b> ${esc(state.time)}<br><b>MARK:</b> ${esc(state.maxMarks)}</td>
+    <td align="right"><b>TIME:</b> ${esc(state.time)}<br><b>MARKS:</b> ${esc(state.maxMarks)}</td>
   </tr></table>`;
   if (state.answerInPaper)
     body += `<p><b>Name:</b> ________________________ &nbsp; <b>Class:</b> __________ &nbsp; <b>Roll No:</b> __________</p>`;
@@ -1148,18 +1152,22 @@ function regenerateSection(sec, typeName) {
   const count = Math.max(1, sec.questions.length);
   const marksEach = sec.questions[0]?.marks || 1;
   const allKeys = [...new Set(usable.flatMap(x => x.keys))];
+  const seen = new Set();
+  const distinct = usable.filter(x => { const k = x.keys[0].toLowerCase();
+    if (seen.has(k)) return false; seen.add(k); return true; });
+  const pool = distinct.length >= count ? distinct : usable;
   sec.questions = Array.from({ length: count }, (_, i) => {
-    const item = usable[(i * 3 + 1) % usable.length];
+    const item = pool[(i * 2 + 1) % pool.length];
     const key = item.keys[0];
     if (typeName === "fill") return { type: "fill", marks: marksEach, text: item.s.replace(new RegExp("\\b" + key + "\\b"), "_____"), options: "", answer: key, image: "" };
     if (typeName === "mcq") {
       const opts = [key, ...allKeys.filter(k => k !== key).slice(i, i + 2)];
       return { type: "mcq", marks: marksEach, text: item.s.replace(new RegExp("\\b" + key + "\\b"), "_____"), options: opts.join("\n"), answer: key, image: "" };
     }
-    if (typeName === "name") return { type: "name", marks: marksEach, text: `Name the ${key.toLowerCase()} mentioned in the lesson.`, options: "", answer: key, image: "" };
+    if (typeName === "name") return { type: "name", marks: marksEach, text: `Name any two things related to "${key}" from the lesson.`, options: "", answer: item.s, image: "" };
     if (typeName === "truefalse") return { type: "truefalse", marks: marksEach, text: item.s, options: "", answer: "True", image: "" };
     if (typeName === "oneword") return { type: "oneword", marks: marksEach, text: `Write one word: ${item.s.replace(new RegExp("\\b" + key + "\\b"), "_____")}`, options: "", answer: key, image: "" };
-    return { type: "short", marks: Math.max(2, marksEach), text: `Write about ${key} from the lesson.`, options: "", answer: item.s, image: "" };
+    return { type: "short", marks: marksEach, text: `Write about ${key} from the lesson.`, options: "", answer: item.s, image: "" };
   });
   sec.title = { fill: "Fill in the blanks", mcq: "Choose the correct answer", name: "Name the following",
     truefalse: "True or False", oneword: "One word answer", short: "Answer the following" }[typeName] || sec.title;
