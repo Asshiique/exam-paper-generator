@@ -1090,8 +1090,10 @@ $("#btn-word")?.addEventListener("click", () => {
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">
 <head><meta charset="utf-8"><title>Question Paper</title>
 <style>@page{size:A4;margin:18mm 16mm}
-body{font-family:"Times New Roman",serif;font-size:${ts}pt;line-height:1.5}
-table{border-collapse:collapse}td{font-size:${ts}pt}</style></head>
+body{font-family:"Times New Roman",serif;font-size:${ts}pt;line-height:1.4;margin:0}
+p{margin:0;padding:0}
+table{border-collapse:collapse;border:none;width:100%}
+td{font-size:${ts}pt;border:none;padding:0;vertical-align:top}</style></head>
 <body>${body}</body></html>`;
   const blob = new Blob(["\ufeff" + html], { type: "application/msword" });
   const a = document.createElement("a");

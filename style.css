@@ -307,3 +307,9 @@ input[type="file"]{padding:1rem;background:#eef6f2;border:2px dashed var(--accen
 .paper .meta{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:flex-start!important}
 .paper .meta-left{flex:0 0 auto;text-align:left}
 .paper .meta-right{flex:0 0 auto;text-align:right;margin-left:auto}
+
+@media print{
+  .paper .meta{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:flex-start!important}
+  .paper h3.section-title{display:flex!important;flex-direction:row!important;justify-content:space-between!important}
+  .paper h1,.paper h2{margin:0!important;line-height:1.25!important}
+}
