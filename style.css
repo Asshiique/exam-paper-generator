@@ -255,3 +255,10 @@ input[type="file"]{padding:1rem;background:#eef6f2;border:2px dashed var(--accen
   border-radius:12px;width:100%;font-size:1rem}
 .header-feedback{background:#25d366;color:#fff;font-weight:700;padding:.65rem 1rem;
   border-radius:10px;text-decoration:none;display:inline-block}
+
+.share-btn{display:block;text-align:center;background:#25d366;color:#fff;text-decoration:none}
+.back-top{position:fixed;right:1rem;bottom:5.2rem;background:#1d6f5c;color:#fff;
+  padding:.7rem 1rem;border-radius:999px;text-decoration:none;font-weight:700;z-index:50;
+  box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.check-label input{width:32px;height:32px}
+@media print{.back-top{display:none}}
