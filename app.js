@@ -1303,3 +1303,10 @@ document.querySelectorAll(".hero-card").forEach(card =>
   }));
 
 document.body.classList.add("start-screen");
+
+// Hide manual read button (auto-read) and apply mode from URL hash
+const rb = $("#btn-read-files"); if (rb) rb.style.display = "none";
+if (location.hash.startsWith("#sec-")) {
+  document.body.classList.remove("start-screen");
+  showOnlyMode(location.hash.slice(1));
+}
