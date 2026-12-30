@@ -426,7 +426,10 @@ if ("serviceWorker" in navigator) {
 // PARSER-START (pure functions, unit-testable)
 function parsePastedPaper(raw) {
   const result = { ...blankPaper(), sections: [] };
-  const lines = String(raw || "").replace(/\r/g, "").split("\n");
+  let rawText = String(raw || "").replace(/\r/g, "");
+  // Split inline roman-numeral sections: "... II. Match the following ..."
+  rawText = rawText.replace(/\s+((?:II|III|IV|V|VI)\.\s+[A-Z][A-Za-z ]{3,})/g, "\n$1");
+  const lines = rawText.split("\n");
   let section = null;
   let question = null;
 
@@ -451,6 +454,20 @@ function parsePastedPaper(raw) {
 
     // Header fields
     let m;
+    if (/^(mark|marks|time)\s*[:\-]/i.test(line) && /\b(mark|time)\s*[:\-]/i.test(line.slice(5))) {
+      const tm = line.match(/time\s*[:\-]?\s*([\d.]+\s*(?:hr|hour|min)[a-z]*)/i);
+      const mk = line.match(/marks?\s*[:\-]?\s*(\d+)/i);
+      if (tm && !result.time) result.time = tm[1];
+      if (mk && !result.maxMarks) result.maxMarks = mk[1];
+      continue;
+    }
+    if ((m = line.match(/^class\s*[:\-]?\s*(\S+)\s+([A-Za-z ]+?)\s+marks?\s*[:\-]?\s*(\d+)$/i))) {
+      result.className = m[1]; result.subject = m[2].trim(); result.maxMarks = m[3]; continue;
+    }
+    if ((m = line.match(/^([A-Za-z ]+?)\s+class\s*[:\-]?\s*(\S+)$/i)) && line.length < 40) {
+      if (!result.subject || /evs/i.test(result.subject)) result.subject = m[1].trim();
+      result.className = m[2]; continue;
+    }
     if ((m = line.match(/^class\s*[:\-]?\s*(.+)$/i))) { result.className = m[1].trim(); continue; }
     if ((m = line.match(/^subject\s*[:\-]?\s*(.+)$/i))) { result.subject = m[1].trim(); continue; }
     if ((m = line.match(/^time\s*[:\-]?\s*(.+)$/i))) { result.time = m[1].trim(); continue; }
@@ -469,11 +486,15 @@ function parsePastedPaper(raw) {
     }
 
     // Section heading: "A. CHOOSE..." / "B) Fill in..." / ALL-CAPS heading
-    if ((m = line.match(/^[A-Z][).]\s+(.+)$/)) ||
+    if ((m = line.match(/^(?:II|III|IV|V|VI|I)\.\s+(.+)$/)) ||
+        (m = line.match(/^[A-Z][).]\s+(.+)$/)) ||
         (/^[A-Z][A-Z \-/&]{5,}$/.test(line.replace(/\(\d+\s*marks?\)/i, "").trim()) && line.length < 70)) {
       const titleRaw = (m ? m[1] : line).trim();
+      const perQ = titleRaw.match(/\(\s*\d+\s*[*x]\s*(\d+(?:\.\d+)?)\s*=\s*\d+\s*\)/i);
       section = {
-        title: titleRaw.replace(/\(\d+(?:\.\d+)?\s*marks?\)/i, "").trim(),
+        perQuestionMarks: perQ ? Number(perQ[1]) : null,
+        title: titleRaw.replace(/\(\s*\d+\s*[*x]\s*\d+\s*=\s*\d+\s*\)/i, "")
+                       .replace(/\(\d+(?:\.\d+)?\s*marks?\)/i, "").trim(),
         instruction: "",
         questions: []
       };
@@ -486,7 +507,7 @@ function parsePastedPaper(raw) {
     if ((m = line.match(/^\d+\s*[).]\s*(.+)$/))) {
       ensureSection();
       let text = m[1].trim();
-      let marks = 1;
+      let marks = section.perQuestionMarks || 1;
       const mm = text.match(/\((\d+(?:\.\d+)?)\s*marks?\)\s*$/i);
       if (mm) { marks = Number(mm[1]); text = text.replace(mm[0], "").trim(); }
       // options on the same line as the question
@@ -537,7 +558,9 @@ function parsePastedPaper(raw) {
       else if (/\b(html|code|program)\b/i.test(q.text) && q.marks >= 3) q.type = "code";
       else if (q.marks >= 3) q.type = "long";
       else q.type = "short";
+      if (/match/i.test(s.title)) q.type = "fill";
     }
+    if (/^a\s+b$/i.test(s.title.trim())) s.title = "Match the following";
   }
   result.sections = result.sections.filter((s) => s.questions.length);
   return result;
