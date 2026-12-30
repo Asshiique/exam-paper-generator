@@ -212,3 +212,15 @@ fieldset.section-editor legend { font-weight: 700; padding: 0 .4rem; }
 #paste-box { font-size: 16px; min-height: 180px; }
 #btn-print-paper, #btn-print-key { width: 100%; min-height: 56px; font-size: 1.05rem; margin-bottom: .6rem; }
 label { font-size: 1rem; }
+
+.paper .meta{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+.paper .meta-left{text-align:left}
+.paper .meta-right{text-align:right;margin-left:auto}
+
+.check-label{display:flex;gap:.6rem;align-items:flex-start;font-weight:700;margin-top:.8rem}
+.check-label input{width:26px;height:26px;flex:none;margin-top:0}
+.paper .name-lines{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin:.8rem 0 0;font-size:13pt}
+.paper.big{font-size:15pt;line-height:1.65}
+.paper.big .answer-lines div{height:2.1em}
+.paper .q-image{max-width:320px;max-height:320px;margin:.4rem 0}
+.q-image-preview{margin:.3rem 0 .7rem}

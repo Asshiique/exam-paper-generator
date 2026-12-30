@@ -13,7 +13,7 @@ let view = "paper"; // "paper" | "key"
 
 function blankPaper() {
   return {
-    school: "", exam: "", className: "", subject: "", time: "", maxMarks: "",
+    school: "", exam: "", className: "", subject: "", time: "", maxMarks: "", answerInPaper: false,
     sections: []
   };
 }
@@ -23,7 +23,7 @@ function blankSection() {
 }
 
 function blankQuestion() {
-  return { type: "mcq", marks: 1, text: "", options: "", answer: "" };
+  return { type: "mcq", marks: 1, text: "", options: "", answer: "", image: "" };
 }
 
 /* ---------------- Sample paper (generic demo, 10 marks) ---------------- */
@@ -103,6 +103,7 @@ const fieldMap = [
 
 function renderEditor() {
   for (const [sel, key] of fieldMap) $(sel).value = state[key] ?? "";
+  const aip = $("#f-answer-in-paper"); if (aip) aip.checked = !!state.answerInPaper;
 
   const host = $("#sections-editor");
   host.innerHTML = "";
@@ -146,6 +147,31 @@ function renderEditor() {
       options.addEventListener("input", () => { q.options = options.value; update(false); });
       answer.addEventListener("input", () => { q.answer = answer.value; update(false); });
 
+      const imgFile = qNode.querySelector(".q-image-file");
+      const imgPrev = qNode.querySelector(".q-image-preview");
+      const showImg = () => {
+        imgPrev.innerHTML = q.image
+          ? `<img src="${q.image}" alt="Question image" style="max-width:180px;border:1px solid #ccc;border-radius:8px">
+             <button type="button" class="danger-outline q-image-remove">Remove image</button>` : "";
+        imgPrev.querySelector(".q-image-remove")?.addEventListener("click", () => { q.image = ""; update(); });
+      };
+      showImg();
+      imgFile.addEventListener("change", () => {
+        const file = imgFile.files[0]; if (!file) return;
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, 900 / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          q.image = canvas.toDataURL("image/jpeg", 0.82);
+          URL.revokeObjectURL(img.src);
+          update();
+        };
+        img.src = URL.createObjectURL(file);
+      });
+
       qNode.querySelector(".btn-remove-question").addEventListener("click", () => {
         section.questions.splice(qi, 1);
         update();
@@ -170,7 +196,9 @@ function renderEditor() {
 
 /* ---------------- Preview rendering ---------------- */
 function answerLines(q) {
-  const counts = { short: 2, long: 6, code: 8 };
+  const counts = state.answerInPaper
+    ? { mcq: 1, fill: 1, short: 3, long: 8, code: 8 }
+    : { short: 2, long: 6, code: 8 };
   const n = counts[q.type] || 0;
   if (!n) return "";
   return `<div class="answer-lines">${"<div></div>".repeat(n)}</div>`;
@@ -188,16 +216,28 @@ function renderPreview() {
     return;
   }
 
+  host.classList.toggle("big", !!state.answerInPaper && !isKey);
   let html = "";
   if (isKey) html += `<p class="key-note">ANSWER KEY — FOR TEACHER ONLY<br>Do not print this page for students.</p>`;
   html += `<h1>${esc(state.school)}</h1>`;
   html += `<h2>${esc(state.exam)}</h2>`;
   html += `<div class="meta">
-      <span><strong>CLASS:</strong> ${esc(state.className)}</span>
-      <span class="subject">${esc(state.subject)}</span>
-      <span><strong>TIME:</strong> ${esc(state.time)}</span>
+      <div class="meta-left">
+        <div><strong>CLASS:</strong> ${esc(state.className)}</div>
+        <div class="subject">${esc(state.subject)}</div>
+      </div>
+      <div class="meta-right">
+        <div><strong>TIME:</strong> ${esc(state.time)}</div>
+        ${state.maxMarks !== "" ? `<div><strong>MARK:</strong> ${esc(state.maxMarks)}</div>` : ""}
+      </div>
     </div>`;
-  if (state.maxMarks !== "") html += `<div class="marks-line">MARK:${esc(state.maxMarks)}</div>`;
+  if (state.answerInPaper && !isKey) {
+    html += `<div class="name-lines">
+      <span><strong>Name:</strong> ________________________</span>
+      <span><strong>Class:</strong> __________</span>
+      <span><strong>Roll No:</strong> __________</span>
+    </div>`;
+  }
 
   state.sections.forEach((section, si) => {
     html += `<h3 class="section-title"><span>${LETTERS[si] || si + 1}. ${esc(section.title)}</span>
@@ -206,6 +246,7 @@ function renderPreview() {
     html += `<ol class="questions">`;
     section.questions.forEach((q) => {
       html += `<li>${esc(q.text)}`;
+      if (q.image) html += `<div><img class="q-image" src="${q.image}" alt="Question image"></div>`;
       if (q.type === "mcq" && q.options.trim()) {
         const opts = q.options.split("\n").map((o) => o.trim()).filter(Boolean);
         html += `<ul class="options">` +
@@ -270,6 +311,11 @@ for (const [sel, key] of fieldMap) {
     update(false);
   });
 }
+
+$("#f-answer-in-paper")?.addEventListener("change", (e) => {
+  state.answerInPaper = e.target.checked;
+  update(false);
+});
 
 $("#btn-add-section").addEventListener("click", () => {
   state.sections.push(blankSection());
@@ -624,6 +670,7 @@ $("#btn-fix-paper")?.addEventListener("click", () => {
     subject: parsed.subject || state.subject,
     time: parsed.time || state.time,
     maxMarks: parsed.maxMarks || state.maxMarks,
+    answerInPaper: state.answerInPaper,
     sections: parsed.sections
   };
   update();
