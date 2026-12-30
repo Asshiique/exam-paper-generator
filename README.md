@@ -38,9 +38,10 @@ marks, lettered sections) and checks the marks for you.
 - **Auto-save** — your paper is saved in your browser as you type
 - **Export / import** — download your paper as a JSON file to back it up or
   share it with another teacher
-- **Sample paper included** — tap "See a sample paper" to load a real
-  Grade 7 Information Technology paper (20 marks) and see how it works.
-  The tool itself opens clean and empty, ready for your own questions
+- **Sample paper included** — tap "See a sample paper" to load a simple
+  demo paper (ABC School, Class V English). The tool opens clean and empty;
+  the sample appears only when tapped.
+
 - **Made for phones** — most teachers only have a mobile. Big touch targets,
   a bottom Edit / Preview / Print / Share bar, one-tap WhatsApp sharing, and
   installable to the home screen (PWA) with offline support

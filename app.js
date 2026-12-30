@@ -26,61 +26,41 @@ function blankQuestion() {
   return { type: "mcq", marks: 1, text: "", options: "", answer: "" };
 }
 
-/* ---------------- Sample paper (Grade 7 IT, 20 marks) ---------------- */
+/* ---------------- Sample paper (generic demo, 10 marks) ---------------- */
 function samplePaper() {
   return {
-    school: "Emerald International School",
+    school: "ABC School",
     exam: "Second Term Examination",
-    className: "VII",
-    subject: "Information Technology",
-    time: "1 hour",
-    maxMarks: 20,
+    className: "V",
+    subject: "English",
+    time: "45 minutes",
+    maxMarks: 10,
     sections: [
       {
         title: "Choose the correct answer",
-        instruction: "Choose the correct answer. (5 × 1 = 5)",
+        instruction: "Choose the correct answer. (3 \u00d7 1 = 3)",
         questions: [
-          { type: "mcq", marks: 1, text: "Which of the following is platform dependent?",
-            options: "Native Apps\nWeb Apps\nBoth (a) and (b)", answer: "(a) Native Apps" },
-          { type: "mcq", marks: 1, text: "Apps for Android devices can be downloaded from _____.",
-            options: "App Store\nPlay Store\nMicrosoft Store", answer: "(b) Play Store" },
-          { type: "mcq", marks: 1, text: "In HTML, a numbered list is created using the _____ tag.",
-            options: "<UL>\n<OL>\n<DL>", answer: "(b) <OL>" },
-          { type: "mcq", marks: 1, text: "Which tag is used to create a row in an HTML table?",
-            options: "<TD>\n<TH>\n<TR>", answer: "(c) <TR>" },
-          { type: "mcq", marks: 1, text: "WhatsApp is an example of a _____ app.",
-            options: "Communication\nEducation\nShopping", answer: "(a) Communication" }
+          { type: "mcq", marks: 1, text: "What is the opposite of 'happy'?",
+            options: "Sad\nGlad\nJoyful", answer: "(a) Sad" },
+          { type: "mcq", marks: 1, text: "Which is a noun?",
+            options: "Run\nBook\nQuickly", answer: "(b) Book" },
+          { type: "mcq", marks: 1, text: "The sun rises in the _____.",
+            options: "West\nNorth\nEast", answer: "(c) East" }
         ]
       },
       {
         title: "Fill in the blanks",
-        instruction: "Fill in the blanks. (5 × 1 = 5)",
+        instruction: "Fill in the blanks. (2 \u00d7 1 = 2)",
         questions: [
-          { type: "fill", marks: 1, text: "_____ applications are designed to run on personal computers.", options: "", answer: "Desktop" },
-          { type: "fill", marks: 1, text: "_____ apps always require Internet connectivity to run.", options: "", answer: "Web" },
-          { type: "fill", marks: 1, text: "Lists placed inside other lists are called _____ lists.", options: "", answer: "Nested" },
-          { type: "fill", marks: 1, text: "The width of the border of a table is defined by the _____ attribute.", options: "", answer: "BORDER" },
-          { type: "fill", marks: 1, text: "In MIT App Inventor, a new project opens in the _____ view.", options: "", answer: "Designer" }
+          { type: "fill", marks: 1, text: "A baby dog is called a _____.", options: "", answer: "puppy" },
+          { type: "fill", marks: 1, text: "Plural of 'child' is _____.", options: "", answer: "children" }
         ]
       },
       {
         title: "Answer the following",
-        instruction: "Answer in two or three sentences. (3 × 2 = 6)",
+        instruction: "Answer in two or three sentences. (1 \u00d7 5 = 5)",
         questions: [
-          { type: "short", marks: 2, text: "What are native apps? Write any two advantages of native apps.", options: "",
-            answer: "Native apps are developed for a specific operating system and work only on that platform (1 mark). Any two advantages: fast; highly compatible; maximum utilisation of hardware resources such as camera, contacts and sensors (1 mark)." },
-          { type: "short", marks: 2, text: "Write the names of any two attributes of the <TABLE> tag and their functions.", options: "",
-            answer: "Any two: BORDER – width of table border; BGCOLOR – background colour; WIDTH – width of table; ALIGN – horizontal alignment; CELLPADDING – space between cell content and cell border; CELLSPACING – space between cells (1 mark each)." },
-          { type: "short", marks: 2, text: "Neetu wants to buy a wrist watch online. Suggest a suitable app for her and name the category of that app.", options: "",
-            answer: "Amazon / Flipkart / Ajio / Myntra (1 mark). It is a Shopping app (1 mark)." }
-        ]
-      },
-      {
-        title: "Write the HTML code",
-        instruction: "Write the HTML code to create a table with headings Name, Subject, Marks and two rows: Nita – English – 45 and Vihan – Maths – 48. (4 marks)",
-        questions: [
-          { type: "code", marks: 4, text: "Write the complete HTML code for the table described above.", options: "",
-            answer: "<HTML>\n<HEAD><TITLE>Marks</TITLE></HEAD>\n<BODY>\n<TABLE BORDER=\"1\">\n<TR><TH>Name</TH><TH>Subject</TH><TH>Marks</TH></TR>\n<TR><TD>Nita</TD><TD>English</TD><TD>45</TD></TR>\n<TR><TD>Vihan</TD><TD>Maths</TD><TD>48</TD></TR>\n</TABLE>\n</BODY>\n</HTML>\nMarking: table structure with BORDER (1), heading row with <TH> (1), two data rows with <TR> and <TD> (2)." }
+          { type: "long", marks: 5, text: "Write five sentences about your school.", options: "", answer: "Any five correct sentences." }
         ]
       }
     ]
@@ -346,12 +326,6 @@ $("#file-import").addEventListener("change", async (e) => {
 /* ---------------- Start ---------------- */
 load();
 // Start clean: no sample content unless the teacher taps "See a sample paper".
-// Clear the old auto-loaded sample that earlier versions saved on the phone.
-if (state.school === "Emerald International School" &&
-    state.subject === "Information Technology" &&
-    state.sections.length === 4) {
-  state = blankPaper();
-}
 update();
 
 /* ---------------- Mobile quick actions + PWA ---------------- */
@@ -506,33 +480,33 @@ function parsePastedPaper(raw) {
 }
 // PARSER-END
 
-const PASTE_EXAMPLE = `Emerald International School
+const PASTE_EXAMPLE = `ABC School
 Second Term Examination
-Class: VII
-Subject: Information Technology
-Time: 1 hour
+Class: V
+Subject: English
+Time: 45 minutes
 Marks: 10
 
-A. CHOOSE THE CORRECT ANSWER (2 marks)
-Choose the correct answer.
-1. Which tag creates a row in an HTML table?
-(a) <TD> (b) <TH> (c) <TR>
-Ans: (c) <TR>
-2. Apps for Android are downloaded from _____.
-(a) App Store (b) Play Store (c) Microsoft Store
-Ans: (b) Play Store
+A. CHOOSE THE CORRECT ANSWER (3 marks)
+1. What is the opposite of 'happy'? (1 mark)
+(a) Sad (b) Glad (c) Joyful
+Ans: (a) Sad
+2. Which is a noun? (1 mark)
+(a) Run (b) Book (c) Quickly
+Ans: (b) Book
+3. The sun rises in the _____. (1 mark)
+(a) West (b) North (c) East
+Ans: (c) East
 
 B. FILL IN THE BLANKS (2 marks)
-1. Lists inside other lists are called _____ lists.
-Ans: Nested
-2. _____ apps always require Internet connectivity.
-Ans: Web
+1. A baby dog is called a _____. (1 mark)
+Ans: puppy
+2. Plural of 'child' is _____. (1 mark)
+Ans: children
 
-C. ANSWER THE FOLLOWING (6 marks)
-1. What are native apps? Write any two advantages. (3 marks)
-Ans: Apps made for one operating system. Fast; full use of camera and sensors.
-2. Write any three attributes of the TABLE tag. (3 marks)
-Ans: BORDER, BGCOLOR, WIDTH.`;
+C. ANSWER THE FOLLOWING (5 marks)
+1. Write five sentences about your school. (5 marks)
+Ans: Any five correct sentences.`;
 
 // ---------- Word (.docx) upload: read text, fix alignment ----------
 async function docxToText(file) {
