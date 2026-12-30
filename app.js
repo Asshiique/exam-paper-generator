@@ -287,7 +287,7 @@ function renderPreview() {
       const shuffled = rights.map((_,j)=>rights[(j+1)%rights.length]);
       html += `<table class="match-table" style="width:100%;border-collapse:collapse"><tr><th style="border:1px solid #000;text-align:left;padding:4px">A</th><th style="border:1px solid #000;text-align:left;padding:4px">B</th></tr>` +
         matchQs.map((q,j)=>`<tr><td style="border:1px solid #000;padding:4px">${j+1}. ${esc(q.text)}</td><td style="border:1px solid #000;padding:4px">${String.fromCharCode(97+j)}) ${esc(shuffled[j])}</td></tr>`).join("") + `</table>`;
-      if (isKey) html += `<div><strong>Ans:</strong> ${matchQs.map((q,j)=>`${j+1}-${q.text}`).join(", ")}</div>`;
+      if (isKey) html += `<div><strong>Ans:</strong> ${matchQs.map((q,j)=>`${j+1}-${String.fromCharCode(97+((j+matchQs.length-1)%matchQs.length))}`).join(", ")}</div>`;
     }
     html += `<ol class="questions">`;
     section.questions.filter(q => q.text.trim() && q.type !== "match").forEach((q) => {
