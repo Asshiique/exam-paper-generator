@@ -948,8 +948,14 @@ $("#btn-read-files")?.addEventListener("click", async () => {
     if (!text) { status.textContent = "Sorry, I could not read text from those files. Try clearer photos."; return; }
     const existing = $("#lesson-box").value.trim();
     $("#lesson-box").value = existing ? existing + "\n" + text : text;
-    lessonQueue = []; renderLessonQueue();
-    status.textContent = "✅ Lesson read successfully. Add more files if needed, then tap the green button below to make questions.";
+    try {
+      localStorage.setItem("saved-lesson", $("#lesson-box").value);
+      const names = JSON.parse(localStorage.getItem("saved-lesson-files") || "[]");
+      files.forEach(f => { if (!names.includes(f.name)) names.push(f.name); });
+      localStorage.setItem("saved-lesson-files", JSON.stringify(names));
+    } catch {}
+    lessonQueue = []; renderLessonQueue(); renderSavedLesson();
+    status.textContent = "✅ Lesson read and saved in your personal place. Add more files if needed, then tap the green button below to make questions.";
     $("#btn-generate").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (err) {
     status.textContent = "Sorry, I could not read that file. Remove it and try again, or use clearer photos.";
@@ -1310,3 +1316,30 @@ if (location.hash.startsWith("#sec-")) {
   document.body.classList.remove("start-screen");
   showOnlyMode(location.hash.slice(1));
 }
+
+// Personal place: saved lesson + file names, restored on reopen
+function renderSavedLesson() {
+  const host = $("#lesson-file-list");
+  if (!host) return;
+  let names = [];
+  try { names = JSON.parse(localStorage.getItem("saved-lesson-files") || "[]"); } catch {}
+  if (names.length && !lessonQueue.length)
+    host.innerHTML = "<p class='hint'><b>📁 Your saved chapter files:</b></p>" +
+      names.map(n => `<div class="file-row"><span>📄 ${esc(n)}</span></div>`).join("") +
+      `<button type="button" class="danger-outline" id="btn-clear-lesson">Clear saved lesson</button>`;
+  host.querySelector("#btn-clear-lesson")?.addEventListener("click", () => {
+    localStorage.removeItem("saved-lesson");
+    localStorage.removeItem("saved-lesson-files");
+    $("#lesson-box").value = "";
+    renderSavedLesson();
+  });
+}
+try {
+  const savedLesson = localStorage.getItem("saved-lesson");
+  if (savedLesson && $("#lesson-box") && !$("#lesson-box").value)
+    $("#lesson-box").value = savedLesson;
+} catch {}
+$("#lesson-box")?.addEventListener("input", (e) => {
+  try { localStorage.setItem("saved-lesson", e.target.value); } catch {}
+});
+renderSavedLesson();
