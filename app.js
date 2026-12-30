@@ -372,3 +372,182 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(() => { /* offline support is optional */ });
   });
 }
+
+/* ---------------- "Fix my paper": paste-and-format parser ---------------- */
+// PARSER-START (pure functions, unit-testable)
+function parsePastedPaper(raw) {
+  const result = { ...blankPaper(), sections: [] };
+  const lines = String(raw || "").replace(/\r/g, "").split("\n");
+  let section = null;
+  let question = null;
+
+  const ensureSection = () => {
+    if (!section) {
+      section = { title: "Questions", instruction: "", questions: [] };
+      result.sections.push(section);
+    }
+    return section;
+  };
+  const finishQuestion = () => { question = null; };
+
+  const splitOptions = (line) => {
+    // "(a) x (b) y (c) z" or "a) x  b) y  c) z"
+    const parts = line.split(/\(?[a-dA-D][).]\s+/).map((p) => p.trim()).filter(Boolean);
+    return parts.length >= 2 ? parts : null;
+  };
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+
+    // Header fields
+    let m;
+    if ((m = line.match(/^class\s*[:\-]?\s*(.+)$/i))) { result.className = m[1].trim(); continue; }
+    if ((m = line.match(/^subject\s*[:\-]?\s*(.+)$/i))) { result.subject = m[1].trim(); continue; }
+    if ((m = line.match(/^time\s*[:\-]?\s*(.+)$/i))) { result.time = m[1].trim(); continue; }
+    if ((m = line.match(/^(?:max(?:imum)?\s*)?marks?\s*[:\-]?\s*(\d+(?:\.\d+)?)$/i))) { result.maxMarks = m[1]; continue; }
+    if (/examination|term exam|unit test|annual exam/i.test(line) && !result.exam && line.length < 60) {
+      result.exam = line.replace(/\s+/g, " "); continue;
+    }
+    if (/school|college|academy|vidyalaya/i.test(line) && !result.school && line.length < 70 && !/^\d/.test(line)) {
+      result.school = line.replace(/\s+/g, " "); continue;
+    }
+
+    // Answer line for previous question
+    if ((m = line.match(/^(?:ans(?:wer)?|key)\s*[:\-]\s*(.+)$/i)) && question) {
+      question.answer = (question.answer ? question.answer + "\n" : "") + m[1].trim();
+      continue;
+    }
+
+    // Section heading: "A. CHOOSE..." / "B) Fill in..." / ALL-CAPS heading
+    if ((m = line.match(/^[A-Z][).]\s+(.+)$/)) ||
+        (/^[A-Z][A-Z \-/&]{5,}$/.test(line.replace(/\(\d+\s*marks?\)/i, "").trim()) && line.length < 70)) {
+      const titleRaw = (m ? m[1] : line).trim();
+      section = {
+        title: titleRaw.replace(/\(\d+(?:\.\d+)?\s*marks?\)/i, "").trim(),
+        instruction: "",
+        questions: []
+      };
+      result.sections.push(section);
+      finishQuestion();
+      continue;
+    }
+
+    // Question: "1. ..." / "2) ..."
+    if ((m = line.match(/^\d+\s*[).]\s*(.+)$/))) {
+      ensureSection();
+      let text = m[1].trim();
+      let marks = 1;
+      const mm = text.match(/\((\d+(?:\.\d+)?)\s*marks?\)\s*$/i);
+      if (mm) { marks = Number(mm[1]); text = text.replace(mm[0], "").trim(); }
+      // options on the same line as the question
+      let options = "";
+      const optIdx = text.search(/\(a\)\s/i);
+      if (optIdx > 0) {
+        const parts = splitOptions(text.slice(optIdx));
+        if (parts) { options = parts.join("\n"); text = text.slice(0, optIdx).trim(); }
+      }
+      question = { type: options ? "mcq" : "short", marks, text, options, answer: "" };
+      section.questions.push(question);
+      continue;
+    }
+
+    // Options line under a question
+    if (question && /^\(?[a-dA-D][).]\s+/.test(line)) {
+      const parts = splitOptions(line);
+      if (parts) {
+        const existing = question.options ? question.options.split("\n") : [];
+        question.options = existing.concat(parts).join("\n");
+        question.type = "mcq";
+        continue;
+      }
+    }
+
+    // Instruction line right after a section heading
+    if (section && !question && section.questions.length === 0 && !section.instruction) {
+      section.instruction = line;
+      continue;
+    }
+
+    // Continuation of the current question text
+    if (question) {
+      question.text += " " + line;
+      continue;
+    }
+
+    // Anything else before the first section: treat as instruction of a new section
+    ensureSection();
+    if (!section.instruction) section.instruction = line;
+  }
+
+  // Infer question types and clean up
+  for (const s of result.sections) {
+    for (const q of s.questions) {
+      if (q.options) q.type = "mcq";
+      else if (/_{3,}/.test(q.text)) q.type = "fill";
+      else if (/\b(html|code|program)\b/i.test(q.text) && q.marks >= 3) q.type = "code";
+      else if (q.marks >= 3) q.type = "long";
+      else q.type = "short";
+    }
+  }
+  result.sections = result.sections.filter((s) => s.questions.length);
+  return result;
+}
+// PARSER-END
+
+const PASTE_EXAMPLE = `Emerald International School
+Second Term Examination
+Class: VII
+Subject: Information Technology
+Time: 1 hour
+Marks: 10
+
+A. CHOOSE THE CORRECT ANSWER (2 marks)
+Choose the correct answer.
+1. Which tag creates a row in an HTML table?
+(a) <TD> (b) <TH> (c) <TR>
+Ans: (c) <TR>
+2. Apps for Android are downloaded from _____.
+(a) App Store (b) Play Store (c) Microsoft Store
+Ans: (b) Play Store
+
+B. FILL IN THE BLANKS (2 marks)
+1. Lists inside other lists are called _____ lists.
+Ans: Nested
+2. _____ apps always require Internet connectivity.
+Ans: Web
+
+C. ANSWER THE FOLLOWING (6 marks)
+1. What are native apps? Write any two advantages. (3 marks)
+Ans: Apps made for one operating system. Fast; full use of camera and sensors.
+2. Write any three attributes of the TABLE tag. (3 marks)
+Ans: BORDER, BGCOLOR, WIDTH.`;
+
+$("#btn-paste-example")?.addEventListener("click", () => {
+  $("#paste-box").value = PASTE_EXAMPLE;
+  $("#paste-box").focus();
+});
+
+$("#btn-fix-paper")?.addEventListener("click", () => {
+  const raw = $("#paste-box").value;
+  if (!raw.trim()) { alert("Paste your questions first, or tap “See an example”."); return; }
+  const parsed = parsePastedPaper(raw);
+  if (!parsed.sections.length) {
+    alert("I could not find any numbered questions. Number them like “1. …”, “2. …” and try again.");
+    return;
+  }
+  if (state.sections.some((s) => s.questions.some((q) => q.text.trim())) &&
+      !confirm("Replace the current paper with the formatted pasted paper?")) return;
+  // Keep existing header details if the pasted text did not include them
+  state = {
+    school: parsed.school || state.school,
+    exam: parsed.exam || state.exam,
+    className: parsed.className || state.className,
+    subject: parsed.subject || state.subject,
+    time: parsed.time || state.time,
+    maxMarks: parsed.maxMarks || state.maxMarks,
+    sections: parsed.sections
+  };
+  update();
+  scrollToEl("#preview-wrap");
+});

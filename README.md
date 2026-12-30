@@ -24,6 +24,9 @@ marks, lettered sections) and checks the marks for you.
 
 ## Features
 
+- **"Fix my paper" mode** — already typed your questions in WhatsApp or Word?
+  Paste them in and the tool detects sections, question numbers, options and
+  answers, then rebuilds a clean, aligned paper automatically
 - **Five question types** — multiple choice, fill in the blank, short answer,
   long answer / writing, and "write the code" (for computer science papers)
 - **Automatic marks checking** — section and total marks are added up live

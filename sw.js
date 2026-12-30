@@ -1,4 +1,4 @@
-const CACHE = "exam-paper-generator-v1";
+const CACHE = "exam-paper-generator-v2";
 const ASSETS = ["./", "index.html", "style.css", "app.js", "manifest.json", "icon.svg"];
 
 self.addEventListener("install", (event) => {
