@@ -1124,7 +1124,23 @@ function applyTellEdit(raw) {
   const low = t.toLowerCase();
   let done = "";
   let m;
-  if ((m = low.match(/class\s*(?:to|=)?\s*([0-9]+|[ivx]+)/))) { state.className = m[1].toUpperCase(); done = "Class changed to " + state.className; }
+  if ((m = t.match(/section\s*([a-c1-3])\s*(?:name\s*)?(?:to|=|is)?\s*(.+)/i))) {
+    const idx = "abc123".indexOf(m[1].toLowerCase()) % 3;
+    if (state.sections[idx]) { state.sections[idx].title = m[2].trim(); done = "Section name changed to " + m[2].trim(); }
+  }
+  else if ((m = t.match(/exam\s*(?:name\s*)?(?:to|=)?\s*(.+)/i))) { state.exam = m[1].trim(); done = "Exam changed to " + state.exam; }
+  else if ((m = t.match(/change\s+(.+?)\s+to\s+(.+)/i))) {
+    const from = m[1].trim(), to = m[2].trim();
+    let hit = false;
+    for (const sec of state.sections) {
+      if (sec.title.toLowerCase().includes(from.toLowerCase())) { sec.title = to; hit = true; }
+      for (const q of sec.questions) if (q.text.toLowerCase().includes(from.toLowerCase())) { q.text = q.text.replace(new RegExp(from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), to); hit = true; }
+    }
+    if (state.school.toLowerCase().includes(from.toLowerCase())) { state.school = to; hit = true; }
+    if (state.subject.toLowerCase().includes(from.toLowerCase())) { state.subject = to; hit = true; }
+    done = hit ? `Changed "${from}" to "${to}"` : "";
+  }
+  else if ((m = low.match(/class\s*(?:to|=)?\s*([0-9]+|[ivx]+)/))) { state.className = m[1].toUpperCase(); done = "Class changed to " + state.className; }
   else if ((m = t.match(/subject\s*(?:to|=)?\s*(.+)/i))) { state.subject = m[1].trim(); done = "Subject changed to " + state.subject; }
   else if ((m = t.match(/school\s*(?:name\s*)?(?:to|=)?\s*(.+)/i))) { state.school = m[1].trim(); done = "School name changed"; }
   else if ((m = low.match(/marks?\s*(?:to|=)?\s*(\d+)/))) { state.maxMarks = m[1]; done = "Total marks changed to " + m[1]; }
