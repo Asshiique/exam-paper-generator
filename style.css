@@ -289,3 +289,7 @@ input[type="file"]{padding:1rem;background:#eef6f2;border:2px dashed var(--accen
 @media(min-width:901px){
   .preview-wrap{position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow:auto}
 }
+
+.paper .meta{display:flex;justify-content:space-between;align-items:flex-start;width:100%}
+.paper .meta-left{text-align:left}
+.paper .meta-right{text-align:right;margin-left:auto}
