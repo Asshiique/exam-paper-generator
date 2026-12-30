@@ -330,5 +330,5 @@ body.start-screen .hero-menu{max-width:900px;margin:1rem auto}
 .paper .meta-right div{text-align:left}
 
 /* Step 3: only section changing, questions edited in preview */
-.questions-editor{display:none!important}
-.btn-add-question{display:none!important}
+.questions-editor{display:none}.show-questions .questions-editor{display:block}
+

@@ -1429,3 +1429,11 @@ renderSavedLesson();
 // Preview is directly editable, no button needed
 const pvEl = $("#preview");
 if (pvEl) { pvEl.contentEditable = "true"; pvEl.title = "Tap to edit"; }
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".btn-more-options");
+  if (!b) return;
+  const fs = b.closest("fieldset");
+  fs.classList.toggle("show-questions");
+  b.textContent = fs.classList.contains("show-questions") ? "Hide questions" : "More options — see questions";
+});
