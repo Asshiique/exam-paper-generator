@@ -1118,6 +1118,33 @@ td{font-size:${ts}pt;border:none;padding:0;vertical-align:top}</style></head>
 
 $("#btn-print-only")?.addEventListener("click", () => { setView("paper"); window.print(); });
 
+
+function regenerateSection(sec, typeName) {
+  const text = $("#lesson-box")?.value || "";
+  const sentences = lessonSentences(text);
+  const usable = sentences.map(x => ({ s: x, keys: keywordsOf(x) })).filter(x => x.keys.length);
+  if (usable.length < 2) return false;
+  const count = Math.max(1, sec.questions.length);
+  const marksEach = sec.questions[0]?.marks || 1;
+  const allKeys = [...new Set(usable.flatMap(x => x.keys))];
+  sec.questions = Array.from({ length: count }, (_, i) => {
+    const item = usable[(i * 3 + 1) % usable.length];
+    const key = item.keys[0];
+    if (typeName === "fill") return { type: "fill", marks: marksEach, text: item.s.replace(new RegExp("\\b" + key + "\\b"), "_____"), options: "", answer: key, image: "" };
+    if (typeName === "mcq") {
+      const opts = [key, ...allKeys.filter(k => k !== key).slice(i, i + 2)];
+      return { type: "mcq", marks: marksEach, text: item.s.replace(new RegExp("\\b" + key + "\\b"), "_____"), options: opts.join("\n"), answer: key, image: "" };
+    }
+    if (typeName === "name") return { type: "name", marks: marksEach, text: `Name the ${key.toLowerCase()} mentioned in the lesson.`, options: "", answer: key, image: "" };
+    if (typeName === "truefalse") return { type: "truefalse", marks: marksEach, text: item.s, options: "", answer: "True", image: "" };
+    if (typeName === "oneword") return { type: "oneword", marks: marksEach, text: `Write one word: ${item.s.replace(new RegExp("\\b" + key + "\\b"), "_____")}`, options: "", answer: key, image: "" };
+    return { type: "short", marks: Math.max(2, marksEach), text: `Write about ${key} from the lesson.`, options: "", answer: item.s, image: "" };
+  });
+  sec.title = { fill: "Fill in the blanks", mcq: "Choose the correct answer", name: "Name the following",
+    truefalse: "True or False", oneword: "One word answer", short: "Answer the following" }[typeName] || sec.title;
+  return true;
+}
+
 // ---------- Tell-me edits (type or speak) ----------
 function applyTellEdit(raw) {
   const t = String(raw || "").trim();
@@ -1132,6 +1159,17 @@ function applyTellEdit(raw) {
   else if ((m = t.match(/change\s+(.+?)\s+to\s+(.+)/i))) {
     const from = m[1].trim(), to = m[2].trim();
     let hit = false;
+    const typeMap = { "fill in the blanks": "fill", "fill in the blank": "fill", "short answer": "short",
+      "answer the following": "short", "multiple choice": "mcq", "choose the correct answer": "mcq",
+      "name the following": "name", "true or false": "truefalse", "one word": "oneword", "one word answer": "oneword" };
+    const newType = typeMap[to.toLowerCase()];
+    if (newType) {
+      for (const sec of state.sections) {
+        if (sec.title.toLowerCase().includes(from.toLowerCase().slice(0, 12))) {
+          if (regenerateSection(sec, newType)) hit = true;
+        }
+      }
+    }
     for (const sec of state.sections) {
       if (sec.title.toLowerCase().includes(from.toLowerCase())) { sec.title = to; hit = true; }
       for (const q of sec.questions) if (q.text.toLowerCase().includes(from.toLowerCase())) { q.text = q.text.replace(new RegExp(from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), to); hit = true; }
