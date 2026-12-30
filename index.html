@@ -350,7 +350,17 @@
   <fieldset class="section-editor">
     <legend></legend>
     <label>Part name (ഭാഗത്തിന്റെ പേര്)
-      <input class="s-title" type="text" placeholder="e.g. Choose the correct answer">
+      <input class="s-title" type="text" list="section-types" placeholder="Tap and choose section name">
+      <datalist id="section-types">
+        <option value="Choose the correct answer"></option>
+        <option value="Fill in the blanks"></option>
+        <option value="Name the following"></option>
+        <option value="Match the following"></option>
+        <option value="True or False"></option>
+        <option value="One word answer"></option>
+        <option value="Answer the following"></option>
+        <option value="Answer in detail"></option>
+      </datalist>
     </label>
     <label>Instruction for students (നിർദ്ദേശം)
       <input class="s-instruction" type="text" placeholder="e.g. Choose the correct answer.">
@@ -400,7 +410,7 @@
   </div>
 </template>
 
-<script src="app.js?v=60"></script>
+<script src="app.js?v=61"></script>
 <script data-goatcounter="https://ashiique-teacher-tools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <a href="#" class="back-top">⬆ Top</a>
 </body>

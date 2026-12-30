@@ -133,6 +133,19 @@ function renderEditor() {
     const title = node.querySelector(".s-title");
     title.value = section.title;
     title.addEventListener("input", () => { section.title = title.value; update(false); });
+    title.addEventListener("change", () => {
+      const map = { "fill in the blanks": "fill", "choose the correct answer": "mcq",
+        "name the following": "name", "true or false": "truefalse",
+        "one word answer": "oneword", "answer the following": "short", "match the following": "match" };
+      const tp = map[title.value.trim().toLowerCase()];
+      section.instruction = { fill: "Fill in the blanks with suitable words.",
+        mcq: "Choose the correct answer.", name: "Name the following.",
+        truefalse: "Write True or False.", oneword: "Write one word answers.",
+        short: "Answer in two or three sentences.", match: "Match the following." }[tp] || section.instruction;
+      if (tp && tp !== "match" && typeof regenerateSection === "function") regenerateSection(section, tp);
+      section.title = title.value;
+      update();
+    });
 
     const instruction = node.querySelector(".s-instruction");
     instruction.value = section.instruction;
