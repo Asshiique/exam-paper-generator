@@ -285,3 +285,7 @@ input[type="file"]{padding:1rem;background:#eef6f2;border:2px dashed var(--accen
 
 .paper-subject{text-align:center;text-transform:uppercase;margin:.15rem 0 .6rem;
   font-size:calc(var(--paper-heading) - 1pt)}
+
+@media(min-width:901px){
+  .preview-wrap{position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow:auto}
+}
