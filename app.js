@@ -842,3 +842,57 @@ $("#lesson-file")?.addEventListener("change", async (event) => {
   }
   event.target.value = "";
 });
+
+// ---------- Kindergarten / LKG / UKG paper ----------
+function kgPaper(cls) {
+  const q = (text, answer, marks = 1) => ({ type: "short", marks, text, options: "", answer, image: "" });
+  let sections;
+  if (cls === "Kindergarten") {
+    sections = [
+      { title: "Colour the picture", instruction: "Colour neatly.", questions: [
+        q("Colour the apple 🔴 🍎", "Coloured neatly"), q("Colour the banana 🟡 🍌", "Coloured neatly"),
+        q("Colour the leaf 🟢 🍃", "Coloured neatly"), q("Colour the sky 🔵 ☁️", "Coloured neatly")] },
+      { title: "Circle the correct one", instruction: "Circle the correct picture.", questions: [
+        q("Circle the fruit: 🍎  🚗  🐶", "Apple"), q("Circle the animal: 🌳  🐱  ✏️", "Cat"),
+        q("Circle the vehicle: 🍌  🚌  🌸", "Bus")] },
+      { title: "Trace the letters", instruction: "Trace slowly and neatly.", questions: [
+        q("A  A  A  A  A", "Traced"), q("B  B  B  B  B", "Traced"), q("C  C  C  C  C", "Traced")] }
+    ];
+  } else if (cls === "LKG") {
+    sections = [
+      { title: "Write the missing letter", instruction: "Write the missing letter.", questions: [
+        q("A  B  ___  D", "C"), q("E  F  ___  H", "G"), q("I  J  ___  L", "K"), q("M  N  ___  P", "O")] },
+      { title: "Count and write", instruction: "Count the pictures and write the number.", questions: [
+        q("🍎 🍎 🍎  =  ___", "3"), q("⭐ ⭐ ⭐ ⭐ ⭐  =  ___", "5"), q("🐶 🐶  =  ___", "2")] },
+      { title: "Match the picture", instruction: "Match the picture with its name.", questions: [
+        q("🐱  —  Dog / Cat / Cow", "Cat"), q("🍌  —  Apple / Mango / Banana", "Banana"),
+        q("🚌  —  Bus / Train / Cycle", "Bus")] }
+    ];
+  } else {
+    sections = [
+      { title: "Write the first letter", instruction: "Write the first letter of the picture name.", questions: [
+        q("🍎  ___pple", "A"), q("🐶  ___og", "D"), q("🐱  ___at", "C"), q("🌞  ___un", "S")] },
+      { title: "Write numbers", instruction: "Write the missing numbers.", questions: [
+        q("1  2  ___  4  5", "3"), q("6  7  ___  9  10", "8"), q("11  12  ___  14  15", "13")] },
+      { title: "Choose the correct word", instruction: "Circle the correct word.", questions: [
+        q("🐘  —  Elephant / Egg / Eagle", "Elephant"), q("🍇  —  Grapes / Goat / Girl", "Grapes"),
+        q("✏️  —  Pen / Pencil / Paper", "Pencil")] },
+      { title: "Write your name", instruction: "Write your name in big letters.", questions: [
+        q("My name is ________________________", "Student's name", 2)] }
+    ];
+  }
+  const total = sections.reduce((a, s) => a + s.questions.reduce((x, qq) => x + qq.marks, 0), 0);
+  return { sections, total };
+}
+
+$("#btn-kg")?.addEventListener("click", () => {
+  const cls = $("#kg-class").value;
+  if (state.sections.some(s => s.questions.some(q => q.text.trim())) &&
+      !confirm(`Make a ${cls} paper? The old paper will be removed.`)) return;
+  const { sections, total } = kgPaper(cls);
+  state = { ...state, className: cls, subject: cls === "Kindergarten" ? "Activity" : "English",
+            maxMarks: total, answerInPaper: true, sections };
+  update();
+  scrollToEl("#preview-wrap");
+  alert(`${cls} paper is ready with name lines and big letters. Check it, add pictures if you like, then download in Step 4.`);
+});
