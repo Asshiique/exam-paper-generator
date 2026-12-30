@@ -303,3 +303,7 @@ input[type="file"]{padding:1rem;background:#eef6f2;border:2px dashed var(--accen
 .preview-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}
 .preview-actions button{flex:1;min-width:110px;padding:.8rem .5rem;font-size:1rem;font-weight:700}
 @media print{.preview-actions{display:none!important}}
+
+.paper .meta{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:flex-start!important}
+.paper .meta-left{flex:0 0 auto;text-align:left}
+.paper .meta-right{flex:0 0 auto;text-align:right;margin-left:auto}
