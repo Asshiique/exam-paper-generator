@@ -1279,3 +1279,24 @@ $("#f-school")?.addEventListener("change", (e) => {
   renderSchoolOptions();
 });
 renderSchoolOptions();
+
+// ---------- Separate screens per option ----------
+function showOnlyMode(id) {
+  const heads = ["sec-paste","sec-fix","sec-generate","sec-kg"]
+    .map(x => document.getElementById(x)).filter(Boolean);
+  heads.forEach(h => {
+    const show = h.id === id;
+    let el = h;
+    while (el) {
+      el.style.display = show ? "" : "none";
+      el = el.nextElementSibling;
+      if (el && heads.includes(el)) break;
+      if (el && el.tagName === "H2") break;
+    }
+  });
+}
+document.querySelectorAll(".hero-card").forEach(card =>
+  card.addEventListener("click", () => {
+    const id = (card.getAttribute("href") || "").replace("#", "");
+    if (id) showOnlyMode(id);
+  }));
