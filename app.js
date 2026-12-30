@@ -869,7 +869,7 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
   if (short.length) short[short.length - 1].marks += shortMarks - nShort * 2;
   const sections = [
     { title: T.mcq, instruction: T.mcqI, questions: mcq },
-    { title: T.fill, instruction: T.fillI, questions: fill },
+    { title: T.fill, instruction: T.fillI + (fill.length ? " Word bank: " + fill.map(q=>q.answer).sort().join(", ") + "." : ""), questions: fill },
     { title: T.tf, instruction: T.tfI, questions: tf },
     { title: T.ans, instruction: T.ansI, questions: short }
   ].filter(s => s.questions.length);
@@ -1444,4 +1444,19 @@ document.addEventListener("click", (e) => {
   const fs = b.closest("fieldset");
   fs.classList.toggle("show-questions");
   b.textContent = fs.classList.contains("show-questions") ? "Hide questions" : "More options — see questions";
+});
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".btn-swap-question");
+  if (!b) return;
+  const fs = [...document.querySelectorAll("#sections-editor fieldset")];
+  const si = fs.indexOf(b.closest("fieldset"));
+  const qEditors = [...b.closest("fieldset").querySelectorAll(".question-editor")];
+  const qi = qEditors.indexOf(b.closest(".question-editor"));
+  const sec = state.sections[si]; if (!sec || !sec.questions[qi]) return;
+  const tmp = { title: sec.title, questions: [{...sec.questions[qi]}] };
+  if (regenerateSection(tmp, sec.questions[qi].type)) {
+    sec.questions[qi] = tmp.questions[0]; update();
+    document.querySelectorAll("#sections-editor fieldset")[si]?.classList.add("show-questions");
+  } else alert("Upload/paste lesson first to swap question.");
 });
