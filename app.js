@@ -131,6 +131,9 @@ function renderEditor() {
       `Section ${LETTERS[si] || si + 1} — ${sectionMarks(section)} marks`;
 
     const title = node.querySelector(".s-title");
+    if (![...title.options].some(o => o.value === section.title)) {
+      const o = document.createElement("option"); o.value = section.title; o.textContent = section.title; title.appendChild(o);
+    }
     title.value = section.title;
     title.addEventListener("input", () => { section.title = title.value; update(false); });
     title.addEventListener("change", () => {
