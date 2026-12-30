@@ -925,7 +925,8 @@ $("#lesson-file")?.addEventListener("change", (event) => {
   event.target.value = "";
   renderLessonQueue();
   $("#lesson-status").textContent =
-    `${lessonQueue.length} file(s) selected. Remove any wrong file, then tap "Read these files".`;
+    `${lessonQueue.length} file(s) selected. Reading automatically...`;
+  $("#btn-read-files")?.click();
 });
 
 $("#btn-read-files")?.addEventListener("click", async () => {
