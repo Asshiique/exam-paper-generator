@@ -216,7 +216,7 @@ function renderEditor() {
     });
 
     node.querySelector(".btn-add-question").addEventListener("click", () => {
-      section.questions.push(blankQuestion());
+      section.questions.push({...blankQuestion(), text:"New question — tap to edit"});
       update();
     });
     node.querySelector(".btn-remove-section").addEventListener("click", () => {
@@ -364,7 +364,7 @@ $("#f-answer-in-paper")?.addEventListener("change", (e) => {
 });
 
 $("#btn-add-section").addEventListener("click", () => {
-  state.sections.push(blankSection());
+  state.sections.push({title:"Answer the following",instruction:"",questions:[{...blankQuestion(),text:"New question — tap to edit"}]});
   update();
 });
 
