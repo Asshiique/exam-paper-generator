@@ -1214,3 +1214,44 @@ function romanClass(v) {
   for (const [num, sym] of table) while (x >= num) { out += sym; x -= num; }
   return out;
 }
+
+// ---------- My papers history ----------
+function saveToHistory() {
+  try {
+    const key = "exam-papers-history";
+    const list = JSON.parse(localStorage.getItem(key) || "[]");
+    const name = paperFileName();
+    const snap = JSON.stringify(state);
+    if (list[0]?.snap === snap) return;
+    list.unshift({ name, when: new Date().toLocaleString("en-IN"), snap });
+    localStorage.setItem(key, JSON.stringify(list.slice(0, 10)));
+    renderHistory();
+  } catch {}
+}
+function renderHistory() {
+  const host = $("#my-papers");
+  if (!host) return;
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem("exam-papers-history") || "[]"); } catch {}
+  if (!list.length) { host.innerHTML = ""; return; }
+  host.innerHTML = "<p class='hint'><b>📚 My papers</b> — tap to open an old paper:</p>" +
+    list.map((p, idx) =>
+      `<div class="file-row"><button type="button" data-open-paper="${idx}">📄 ${esc(p.name)}<br><small>${esc(p.when)}</small></button>
+       <button type="button" class="danger-outline" data-del-paper="${idx}">✕</button></div>`).join("");
+  host.querySelectorAll("[data-open-paper]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      const p = list[Number(btn.dataset.openPaper)];
+      if (!p) return;
+      state = JSON.parse(p.snap);
+      update(); setView("paper"); scrollToEl("#preview-wrap");
+    }));
+  host.querySelectorAll("[data-del-paper]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      list.splice(Number(btn.dataset.delPaper), 1);
+      localStorage.setItem("exam-papers-history", JSON.stringify(list));
+      renderHistory();
+    }));
+}
+["pv-pdf","pv-word","btn-print-paper","btn-word","btn-generate","btn-kg","btn-maths","btn-fix-paper"].forEach(id =>
+  document.getElementById(id)?.addEventListener("click", () => setTimeout(saveToHistory, 800)));
+renderHistory();
