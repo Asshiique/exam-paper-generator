@@ -225,6 +225,17 @@
 
     <div class="card">
       <h2>Step 3 — Check your questions</h2>
+      <div class="tell-edit">
+        <label>Tell me what to change (എന്താണ് മാറ്റേണ്ടത്?)
+          <input id="tell-box" type="text"
+            placeholder="Example: change class to 5 / subject Maths / marks 20 / remove question 2">
+        </label>
+        <div class="row wrap">
+          <button id="btn-tell" type="button" class="primary">✏️ Do this change</button>
+          <button id="btn-mic" type="button">🎤 Speak</button>
+        </div>
+        <p class="hint">Type or speak: change school/class/subject/time/marks, font size bigger/smaller, remove question number, add a question.</p>
+      </div>
       <p class="hint">Your questions are shown here. Tap any question to correct it.
       Marks are added automatically.</p>
       <div id="sections-editor"></div>
@@ -335,7 +346,7 @@
   </div>
 </template>
 
-<script src="app.js?v=34"></script>
+<script src="app.js?v=35"></script>
 <script data-goatcounter="https://ashiique-teacher-tools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <a href="#" class="back-top">⬆ Top</a>
 </body>

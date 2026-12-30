@@ -1102,3 +1102,53 @@ table{border-collapse:collapse}td{font-size:${ts}pt}</style></head>
 });
 
 $("#btn-print-only")?.addEventListener("click", () => { setView("paper"); window.print(); });
+
+// ---------- Tell-me edits (type or speak) ----------
+function applyTellEdit(raw) {
+  const t = String(raw || "").trim();
+  const low = t.toLowerCase();
+  let done = "";
+  let m;
+  if ((m = low.match(/class\s*(?:to|=)?\s*([0-9]+|[ivx]+)/))) { state.className = m[1].toUpperCase(); done = "Class changed to " + state.className; }
+  else if ((m = t.match(/subject\s*(?:to|=)?\s*(.+)/i))) { state.subject = m[1].trim(); done = "Subject changed to " + state.subject; }
+  else if ((m = t.match(/school\s*(?:name\s*)?(?:to|=)?\s*(.+)/i))) { state.school = m[1].trim(); done = "School name changed"; }
+  else if ((m = low.match(/marks?\s*(?:to|=)?\s*(\d+)/))) { state.maxMarks = m[1]; done = "Total marks changed to " + m[1]; }
+  else if ((m = low.match(/time\s*(?:to|=)?\s*(.+)/))) { state.time = m[1].trim(); done = "Time changed to " + state.time; }
+  else if (/font.*(big|bigger|increase)|bigger/.test(low)) { state.textSize = Math.min(16, (state.textSize || 14) + 1); done = "Text size " + state.textSize; }
+  else if (/font.*(small|smaller|decrease)|smaller/.test(low)) { state.textSize = Math.max(11, (state.textSize || 14) - 1); done = "Text size " + state.textSize; }
+  else if ((m = low.match(/remove question\s*(\d+)/))) {
+    let n = Number(m[1]), found = false;
+    for (const sec of state.sections) {
+      if (n <= sec.questions.length) { sec.questions.splice(n - 1, 1); found = true; break; }
+      n -= sec.questions.length;
+    }
+    done = found ? "Question removed" : "Question number not found";
+  }
+  else if ((m = t.match(/add question[:\s]+(.+)/i))) {
+    if (!state.sections.length) state.sections.push({ title: "Questions", instruction: "", questions: [] });
+    state.sections[state.sections.length - 1].questions.push(
+      { type: "short", marks: 1, text: m[1].trim(), options: "", answer: "", image: "" });
+    done = "Question added";
+  }
+  if (!done) {
+    alert("Sorry, I did not understand. Try: change class to 5, subject Maths, marks 20, remove question 2, font bigger.\n\nമനസ്സിലായില്ല. വീണ്ടും ശ്രമിക്കുക.");
+    return;
+  }
+  update(); setView("paper");
+  alert("✅ " + done);
+}
+$("#btn-tell")?.addEventListener("click", () => applyTellEdit($("#tell-box").value));
+$("#btn-mic")?.addEventListener("click", () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert("Voice typing is not available in this browser. Please type the change."); return; }
+  const rec = new SR();
+  rec.lang = "en-IN";
+  rec.onresult = (e) => {
+    const said = e.results[0][0].transcript;
+    $("#tell-box").value = said;
+    applyTellEdit(said);
+  };
+  rec.onerror = () => alert("Could not hear. Please try again or type.");
+  rec.start();
+  alert("🎤 Listening... speak your change now.");
+});
