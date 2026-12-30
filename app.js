@@ -346,6 +346,12 @@ $("#file-import").addEventListener("change", async (e) => {
 /* ---------------- Start ---------------- */
 load();
 // Start clean: no sample content unless the teacher taps "See a sample paper".
+// Clear the old auto-loaded sample that earlier versions saved on the phone.
+if (state.school === "Emerald International School" &&
+    state.subject === "Information Technology" &&
+    state.sections.length === 4) {
+  state = blankPaper();
+}
 update();
 
 /* ---------------- Mobile quick actions + PWA ---------------- */
@@ -370,7 +376,11 @@ $("#mb-share")?.addEventListener("click", async () => {
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(() => { /* offline support is optional */ });
+    navigator.serviceWorker.register("sw.js").then((reg) => reg.update()).catch(() => {});
+    let refreshed = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!refreshed) { refreshed = true; window.location.reload(); }
+    });
   });
 }
 
