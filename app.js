@@ -1349,3 +1349,12 @@ $("#lesson-box")?.addEventListener("input", (e) => {
   try { localStorage.setItem("saved-lesson", e.target.value); } catch {}
 });
 renderSavedLesson();
+
+$("#btn-edit-preview")?.addEventListener("click", () => {
+  const pv = $("#preview");
+  const on = pv.contentEditable !== "true";
+  pv.contentEditable = on ? "true" : "false";
+  pv.style.outline = on ? "3px dashed #16a34a" : "";
+  $("#btn-edit-preview").textContent = on ? "✅ Done editing" : "✏️ Edit in preview";
+  if (on) alert("Tap any word in the preview and type to change it. Then download/print.\n\nപ്രിവ്യൂവിൽ തൊട്ട് എഡിറ്റ് ചെയ്യാം.");
+});
