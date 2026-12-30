@@ -88,19 +88,24 @@
     </div>
 
     <div class="card">
-      <h2>Step 4 — Print or share</h2>
+      <h2>Step 4 — Download, print or share
+        <span class="ml" lang="ml">ഡൗൺലോഡ് ചെയ്യുക</span></h2>
+      <p class="hint">Your paper is ready. Tap the green button below.
+      On the next screen, choose <b>“Save as PDF”</b> to download,
+      or choose your printer to print.</p>
+      <button id="btn-print-paper" type="button" class="primary big-btn">
+        ⬇️ Download paper for students (PDF)</button>
+      <button id="btn-print-key" type="button" class="big-btn">
+        🔑 Download answers — teacher only (PDF)</button>
+      <p class="hint">Want to continue this paper later on another phone?
+      Save a copy and open it there.</p>
       <div class="row wrap">
-        <button id="btn-print-paper" type="button" class="primary">🖨️ Print paper for students</button>
-        <button id="btn-print-key" type="button">🔑 Print answers (teacher only)</button>
-      </div>
-      <div class="row wrap">
-        <button id="btn-export" type="button">⬇ Save a copy</button>
-        <label class="file-btn">⬆ Open a saved copy
+        <button id="btn-export" type="button">💾 Save copy for later</button>
+        <label class="file-btn">📂 Open saved copy
           <input id="file-import" type="file" accept="application/json" hidden>
         </label>
       </div>
-      <p class="hint">Your paper is saved automatically on this phone.
-      To get a PDF, tap Print and choose “Save as PDF”.</p>
+      <p class="hint">Your paper is also saved automatically on this phone.</p>
     </div>
   </section>
 

@@ -224,3 +224,5 @@ label { font-size: 1rem; }
 .paper.big .answer-lines div{height:2.1em}
 .paper .q-image{max-width:320px;max-height:320px;margin:.4rem 0}
 .q-image-preview{margin:.3rem 0 .7rem}
+
+.big-btn{display:block;width:100%;min-height:60px;font-size:1.12rem;font-weight:700;margin:.5rem 0;border-radius:12px}
