@@ -113,7 +113,9 @@ function renderEditor() {
     times: '"Times New Roman", Times, serif',
     malayalam: '"Noto Sans Malayalam", "Malayalam Sangam MN", "Kartika", sans-serif',
     arial: 'Arial, Helvetica, sans-serif',
-    georgia: 'Georgia, "Times New Roman", serif'
+    georgia: 'Georgia, "Times New Roman", serif',
+    hindi: '"Noto Sans Devanagari", "Mangal", sans-serif',
+    urdu: '"Noto Nastaliq Urdu", "Noto Naskh Arabic", serif'
   };
   document.documentElement.style.setProperty("--paper-font", fonts[state.font] || fonts.times);
 
@@ -707,7 +709,36 @@ function keywordsOf(sentence) {
     (idx > 0 && /^[A-Z][a-z]+$/.test(w)) ||
     (w.length >= 7 && !STOPWORDS.has(w.toLowerCase())));
 }
-function generateFromLesson(text, totalMarks, level = "normal") {
+function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
+  const LANGS = {
+    ml: { mcq: "ശരിയായ ഉത്തരം തിരഞ്ഞെടുക്കുക", mcqI: "ശരിയായ ഉത്തരം തിരഞ്ഞെടുക്കുക.",
+      fill: "വിട്ടുപോയ ഭാഗം പൂരിപ്പിക്കുക", fillI: "അനുയോജ്യമായ വാക്ക് ഉപയോഗിച്ച് പൂരിപ്പിക്കുക.",
+      tf: "ശരിയോ തെറ്റോ", tfI: "ശരി അല്ലെങ്കിൽ തെറ്റ് എന്ന് എഴുതുക.",
+      ans: "താഴെപ്പറയുന്നവയ്ക്ക് ഉത്തരം എഴുതുക", ansI: "രണ്ടോ മൂന്നോ വാക്യങ്ങളിൽ ഉത്തരം എഴുതുക.",
+      true: "ശരി", false: "തെറ്റ്" },
+    hi: { mcq: "सही उत्तर चुनिए", mcqI: "सही उत्तर चुनिए।",
+      fill: "रिक्त स्थान भरिए", fillI: "उचित शब्दों से रिक्त स्थान भरिए।",
+      tf: "सही या गलत", tfI: "सही या गलत लिखिए।",
+      ans: "निम्नलिखित के उत्तर दीजिए", ansI: "दो या तीन वाक्यों में उत्तर दीजिए।",
+      true: "सही", false: "गलत" },
+    ur: { mcq: "صحیح جواب منتخب کریں", mcqI: "صحیح جواب منتخب کریں۔",
+      fill: "خالی جگہ پُر کریں", fillI: "مناسب الفاظ سے خالی جگہ پُر کریں۔",
+      tf: "صحیح یا غلط", tfI: "صحیح یا غلط لکھیں۔",
+      ans: "درج ذیل کے جواب دیں", ansI: "دو یا تین جملوں میں جواب دیں۔",
+      true: "صحیح", false: "غلط" },
+    ar: { mcq: "اختر الإجابة الصحيحة", mcqI: "اختر الإجابة الصحيحة.",
+      fill: "املأ الفراغات", fillI: "املأ الفراغات بالكلمات المناسبة.",
+      tf: "صح أم خطأ", tfI: "اكتب صح أم خطأ.",
+      ans: "أجب عن الأسئلة التالية", ansI: "أجب في جملتين أو ثلاث جمل.",
+      true: "صح", false: "خطأ" }
+  };
+  const T = LANGS[lang] || {
+    mcq: "Choose the correct answer", mcqI: "Choose the correct answer.",
+    fill: "Fill in the blanks", fillI: "Fill in the blanks with suitable words.",
+    tf: "True or False", tfI: "Write True or False.",
+    ans: "Answer the following", ansI: "Answer in two or three sentences.",
+    true: "True", false: "False"
+  };
   const sentences = lessonSentences(text);
   const usable = sentences.map(s => ({ s, keys: keywordsOf(s) })).filter(x => x.keys.length);
   if (usable.length < 4) return null;
@@ -784,10 +815,10 @@ function generateFromLesson(text, totalMarks, level = "normal") {
   }
   if (short.length) short[short.length - 1].marks += shortMarks - nShort * 2;
   const sections = [
-    { title: "Choose the correct answer", instruction: "Choose the correct answer.", questions: mcq },
-    { title: "Fill in the blanks", instruction: "Fill in the blanks with suitable words.", questions: fill },
-    { title: "True or False", instruction: "Write True or False.", questions: tf },
-    { title: "Answer the following", instruction: "Answer in two or three sentences.", questions: short }
+    { title: T.mcq, instruction: T.mcqI, questions: mcq },
+    { title: T.fill, instruction: T.fillI, questions: fill },
+    { title: T.tf, instruction: T.tfI, questions: tf },
+    { title: T.ans, instruction: T.ansI, questions: short }
   ].filter(s => s.questions.length);
   return sections;
 }
@@ -799,14 +830,15 @@ $("#btn-generate")?.addEventListener("click", () => {
     return;
   }
   const total = Number($("#gen-marks").value) || 20;
-  const sections = generateFromLesson(text, total, $("#gen-level").value);
+  const sections = generateFromLesson(text, total, $("#gen-level").value, $("#gen-lang")?.value || "en");
   if (!sections) {
     alert("Sorry, I could not make questions from this text. Paste the full lesson and try again.");
     return;
   }
   if (state.sections.some(s => s.questions.some(q => q.text.trim())) &&
       !confirm("Make new paper from lesson? Old paper will be removed. Tap OK to continue.\n\nപാഠത്തിൽ നിന്ന് പുതിയ പേപ്പർ ഉണ്ടാക്കട്ടെ? OK അമർത്തുക.")) return;
-  state = { ...state, maxMarks: total, sections };
+  state = { ...state, maxMarks: total, sections,
+            font: ({ ml: "malayalam", hi: "hindi", ur: "urdu", ar: "urdu" })[$("#gen-lang")?.value] || state.font };
   update();
   if (!state.school.trim() || !state.className.trim() || !state.subject.trim()) {
     alert("Questions ready! Now fill school name, class and subject in Step 2. They will appear at the top of the paper.\n\nചോദ്യങ്ങൾ തയ്യാർ! സ്കൂൾ പേര്, ക്ലാസ്, വിഷയം Step 2-ൽ എഴുതുക.");

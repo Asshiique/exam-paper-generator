@@ -77,6 +77,15 @@
       <label>Your lesson text
         <textarea id="lesson-box" rows="6" placeholder="Paste the chapter or lesson here..."></textarea>
       </label>
+      <label>Question language (ചോദ്യ ഭാഷ)
+        <select id="gen-lang">
+          <option value="en" selected>English</option>
+          <option value="ml">Malayalam — മലയാളം</option>
+          <option value="hi">Hindi — हिन्दी</option>
+          <option value="ur">Urdu — اردو</option>
+          <option value="ar">Arabic — العربية</option>
+        </select>
+      </label>
       <label>Question level
         <select id="gen-level">
           <option value="easy">Easy — direct questions from the lesson</option>
@@ -170,6 +179,8 @@
         <select id="f-font">
           <option value="times" selected>Times New Roman — normal exam paper</option>
           <option value="malayalam">Malayalam font — മലയാളം ചോദ്യങ്ങൾക്ക്</option>
+          <option value="hindi">Hindi font — हिन्दी</option>
+          <option value="urdu">Urdu / Arabic font — اردو / العربية</option>
           <option value="arial">Arial — simple, clear</option>
           <option value="georgia">Georgia — soft, readable</option>
         </select>
@@ -294,7 +305,7 @@
   </div>
 </template>
 
-<script src="app.js?v=28"></script>
+<script src="app.js?v=29"></script>
 <script data-goatcounter="https://ashiique-teacher-tools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <a href="#" class="back-top">⬆ Top</a>
 </body>
