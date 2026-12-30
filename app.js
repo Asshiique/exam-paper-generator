@@ -1154,7 +1154,8 @@ $("#btn-print-only")?.addEventListener("click", () => { setView("paper"); window
 
 
 function regenerateSection(sec, typeName) {
-  const text = $("#lesson-box")?.value || localStorage.getItem("saved-lesson") || "";
+  let text = $("#lesson-box")?.value || localStorage.getItem("saved-lesson") || "";
+  if (text.trim().length < 80) text = state.sections.flatMap(x=>x.questions.map(q=>q.text+" "+(q.answer||""))).join(". ") + ". " + text;
   const sentences = lessonSentences(text);
   const usable = sentences.map(x => ({ s: x, keys: keywordsOf(x) })).filter(x => x.keys.length);
   if (usable.length < 2) return false;
@@ -1174,7 +1175,7 @@ function regenerateSection(sec, typeName) {
       const opts = [key, ...allKeys.filter(k => k !== key).slice(i, i + 3)]; while(opts.length<4) opts.push("None of these");
       return { type: "mcq", marks: marksEach, text: item.s.replace(new RegExp("\\b" + key + "\\b"), "_____"), options: opts.join("\n"), answer: key, image: "" };
     }
-    if (typeName === "name") return { type: "name", marks: marksEach, text: `Name any two examples of ${key.toLowerCase()} from the lesson.`, options: "", answer: item.s, image: "" };
+    if (typeName === "name") return { type: "name", marks: marksEach, text: `Name the following from the lesson: ${key}`, options: "", answer: item.s, image: "" };
     if (typeName === "match") return { type: "match", marks: marksEach, text: key, options: item.s.replace(new RegExp("\\b"+key+"\\b"),"_____"), answer: key, image: "" };
     if (typeName === "truefalse") { const other = allKeys[(i+2)%allKeys.length]||key; const isTrue = i%2===0;
       return { type: "truefalse", marks: marksEach, text: (isTrue?item.s:item.s.replace(new RegExp("\\b"+key+"\\b"),other)) + " (   )", options: "", answer: isTrue?"True":"False", image: "" }; }
