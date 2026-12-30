@@ -203,3 +203,12 @@ fieldset.section-editor legend { font-weight: 700; padding: 0 .4rem; }
 }
 
 @media print { .mobile-bar { display: none !important; } }
+
+/* ---------- Simple, friendly for low-tech teachers ---------- */
+.card h2 .ml { display: block; font-size: .95rem; color: var(--muted); font-weight: 600; margin-top: .15rem; }
+.card h2 { font-size: 1.2rem; }
+.hint { font-size: 1rem; line-height: 1.5; }
+#btn-fix-paper { width: 100%; font-size: 1.15rem; min-height: 58px; border-radius: 12px; }
+#paste-box { font-size: 16px; min-height: 180px; }
+#btn-print-paper, #btn-print-key { width: 100%; min-height: 56px; font-size: 1.05rem; margin-bottom: .6rem; }
+label { font-size: 1rem; }

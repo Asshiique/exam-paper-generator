@@ -202,8 +202,9 @@ function renderPreview() {
   const hasContent = state.sections.some((s) => s.questions.some((q) => q.text.trim()));
 
   if (!hasContent && !state.school) {
-    host.innerHTML = `<p class="empty">Your paper preview will appear here.<br>
-      Fill in the details on the left, or click “Load sample paper” to see an example.</p>`;
+    host.innerHTML = `<p class="empty">Your neat paper will appear here.<br>
+      Paste your questions in Step 1 and tap the green button.<br>
+      Or tap “See a sample paper” at the top.</p>`;
     return;
   }
 
@@ -253,13 +254,13 @@ function renderMarksCheck() {
   const total = totalMarks();
   const max = Number(state.maxMarks);
   if (!state.maxMarks || Number.isNaN(max)) {
-    el.textContent = total ? `Questions add up to ${total} marks.` : "";
+    el.textContent = total ? `Total marks of your questions: ${total}.` : "";
     el.className = "marks-check";
   } else if (total === max) {
-    el.textContent = `✓ Questions add up to ${total} marks — matches the maximum.`;
+    el.textContent = `✓ Perfect! Total is ${total} marks.`;
     el.className = "marks-check ok";
   } else {
-    el.textContent = `⚠ Questions add up to ${total} marks, but maximum marks is ${max}.`;
+    el.textContent = `⚠ Please check: questions total ${total} marks, but you wrote total marks ${max}.`;
     el.className = "marks-check bad";
   }
 }
@@ -296,13 +297,13 @@ $("#btn-add-section").addEventListener("click", () => {
 });
 
 $("#btn-sample").addEventListener("click", () => {
-  if (state.sections.length && !confirm("Replace the current paper with the sample paper?")) return;
+  if (state.sections.length && !confirm("Show the sample paper? Your current paper will be removed.")) return;
   state = samplePaper();
   update();
 });
 
 $("#btn-clear").addEventListener("click", () => {
-  if (!confirm("Clear the whole paper and start again?")) return;
+  if (!confirm("Remove everything and start again?")) return;
   state = blankPaper();
   update();
 });
@@ -337,14 +338,14 @@ $("#file-import").addEventListener("change", async (e) => {
     state = { ...blankPaper(), ...data };
     update();
   } catch (err) {
-    alert("That file could not be imported. Please choose a JSON file exported from this tool.");
+    alert("Sorry, that file cannot be opened here. Please choose a copy saved from this tool.");
   }
   e.target.value = "";
 });
 
 /* ---------------- Start ---------------- */
 load();
-if (!state.sections.length && !state.school) state = samplePaper();
+// Start clean: no sample content unless the teacher taps "See a sample paper".
 update();
 
 /* ---------------- Mobile quick actions + PWA ---------------- */
@@ -362,7 +363,7 @@ $("#mb-share")?.addEventListener("click", async () => {
     if (navigator.share) await navigator.share(shareData);
     else {
       await navigator.clipboard.writeText(shareData.url);
-      alert("Link copied — paste it into WhatsApp to share with teachers.");
+      alert("Link copied. Now paste it in WhatsApp to share with teachers.");
     }
   } catch (e) { /* user cancelled share sheet */ }
 });
@@ -530,14 +531,14 @@ $("#btn-paste-example")?.addEventListener("click", () => {
 
 $("#btn-fix-paper")?.addEventListener("click", () => {
   const raw = $("#paste-box").value;
-  if (!raw.trim()) { alert("Paste your questions first, or tap “See an example”."); return; }
+  if (!raw.trim()) { alert("First paste your questions in the box. Or tap “Show me an example”."); return; }
   const parsed = parsePastedPaper(raw);
   if (!parsed.sections.length) {
-    alert("I could not find any numbered questions. Number them like “1. …”, “2. …” and try again.");
+    alert("Sorry, I could not find questions. Please number them like 1. 2. 3. and try again.");
     return;
   }
   if (state.sections.some((s) => s.questions.some((q) => q.text.trim())) &&
-      !confirm("Replace the current paper with the formatted pasted paper?")) return;
+      !confirm("Make a new neat paper from what you pasted? The old paper will be removed.")) return;
   // Keep existing header details if the pasted text did not include them
   state = {
     school: parsed.school || state.school,
