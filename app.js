@@ -13,7 +13,7 @@ let view = "paper"; // "paper" | "key"
 
 function blankPaper() {
   return {
-    school: "", exam: "", className: "", subject: "", time: "", maxMarks: "", answerInPaper: false,
+    school: "", exam: "", className: "", subject: "", time: "", maxMarks: "", answerInPaper: false, textSize: 14, headingSize: 16,
     sections: []
   };
 }
@@ -104,6 +104,10 @@ const fieldMap = [
 function renderEditor() {
   for (const [sel, key] of fieldMap) $(sel).value = state[key] ?? "";
   const aip = $("#f-answer-in-paper"); if (aip) aip.checked = !!state.answerInPaper;
+  const ts = $("#f-text-size"); if (ts) ts.value = String(state.textSize || 14);
+  const hs = $("#f-heading-size"); if (hs) hs.value = String(state.headingSize || 16);
+  document.documentElement.style.setProperty("--paper-text", (state.textSize || 14) + "pt");
+  document.documentElement.style.setProperty("--paper-heading", (state.headingSize || 16) + "pt");
 
   const host = $("#sections-editor");
   host.innerHTML = "";
@@ -943,3 +947,6 @@ $("#gen-marks")?.addEventListener("change", (e) => {
   const f = $("#f-marks"); if (f) f.value = state.maxMarks;
   update();
 });
+
+$("#f-text-size")?.addEventListener("change", (e) => { state.textSize = Number(e.target.value); update(); });
+$("#f-heading-size")?.addEventListener("change", (e) => { state.headingSize = Number(e.target.value); update(); });

@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1d6f5c">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 </head>
 <body>
 <header class="app-header">
@@ -144,6 +144,29 @@
           <input id="f-marks" type="number" min="1" placeholder="e.g. 20">
         </label>
       </div>
+      <div class="row">
+        <label>Question text size (അക്ഷര വലുപ്പം)
+          <select id="f-text-size">
+            <option value="11">11 — small</option>
+            <option value="12">12</option>
+            <option value="13">13</option>
+            <option value="14" selected>14 — normal</option>
+            <option value="15">15</option>
+            <option value="16">16 — big</option>
+          </select>
+        </label>
+        <label>Heading size (തലക്കെട്ട് വലുപ്പം)
+          <select id="f-heading-size">
+            <option value="13">13 — small</option>
+            <option value="14">14</option>
+            <option value="15">15</option>
+            <option value="16" selected>16 — normal</option>
+            <option value="18">18 — big</option>
+            <option value="20">20 — very big</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint">Choose your school's font sizes. Example: text 14, heading 16.</p>
       <label class="check-label">
         <input id="f-answer-in-paper" type="checkbox">
         Students write answers in this paper (Class 1–2)
@@ -262,7 +285,7 @@
   </div>
 </template>
 
-<script src="app.js?v=26"></script>
+<script src="app.js?v=27"></script>
 <script data-goatcounter="https://ashiique-teacher-tools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <a href="#" class="back-top">⬆ Top</a>
 </body>
