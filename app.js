@@ -1178,7 +1178,7 @@ function regenerateSection(sec, typeName) {
     }
     if (typeName === "name") return { type: "name", marks: marksEach, text: `Name the following from the lesson: ${key}`, options: "", answer: item.s, image: "" };
     if (typeName === "match") { const capKey = item.keys.find(k=>/^[A-Z]/.test(k)) || key;
-      return { type: "match", marks: marksEach, text: capKey, options: item.s.split(/[,;]/)[0].replace(new RegExp("\\b"+capKey+"\\b"),"_____"), answer: capKey, image: "" }; }
+      return { type: "match", marks: marksEach, text: capKey, options: item.s.length>70 ? item.s.slice(0,70).replace(new RegExp("\\b"+capKey+"\\b"),"_____")+"…" : item.s.replace(new RegExp("\\b"+capKey+"\\b"),"_____"), answer: capKey, image: "" }; }
     if (typeName === "truefalse") { const other = allKeys[(i+2)%allKeys.length]||key; const isTrue = i%2===0;
       return { type: "truefalse", marks: marksEach, text: (isTrue?item.s:item.s.replace(new RegExp("\\b"+key+"\\b"),other)) + " (   )", options: "", answer: isTrue?"True":"False", image: "" }; }
     if (typeName === "oneword") return { type: "oneword", marks: marksEach, text: `Write one word: ${item.s.replace(new RegExp("\\b" + key + "\\b"), "_____")}`, options: "", answer: key, image: "" };
