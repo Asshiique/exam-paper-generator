@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1d6f5c">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
 <header class="app-header">
@@ -19,26 +19,27 @@
   <div class="header-actions">
     <button id="btn-sample" type="button">See a sample paper</button>
     <button id="btn-clear" type="button" class="danger-outline">Start again</button>
+    <a class="header-feedback" href="https://wa.me/917902448123?text=Hello%20Ashique%2C%20I%20used%20your%20Exam%20Paper%20Generator%20tool.%20My%20feedback%3A%20" target="_blank" rel="noopener">💬 Feedback</a>
   </div>
 </header>
 
 <nav class="hero-menu" aria-label="Choose what to do">
-  <a href="#lesson-box" class="hero-card highlight">
+  <a href="#sec-generate" class="hero-card highlight">
     <span class="hero-icon">✨</span>
     <strong>Generate question paper</strong>
     <small>From lesson text or textbook PDFs/photos</small>
   </a>
-  <a href="#word-file" class="hero-card">
+  <a href="#sec-fix" class="hero-card">
     <span class="hero-icon">🧹</span>
     <strong>Fix alignment</strong>
     <small>Upload ready Word/PDF paper, we make it neat</small>
   </a>
-  <a href="#paste-box" class="hero-card">
+  <a href="#sec-paste" class="hero-card">
     <span class="hero-icon">📋</span>
     <strong>Paste questions</strong>
     <small>Copy from WhatsApp or Word and paste</small>
   </a>
-  <a href="#kg-class" class="hero-card">
+  <a href="#sec-kg" class="hero-card">
     <span class="hero-icon">🌈</span>
     <strong>KG / LKG / UKG</strong>
     <small>Activity papers for small children</small>
@@ -50,7 +51,7 @@
   <section class="editor" id="editor" aria-label="Paper editor">
     <div class="card">
       <h2>Step 1 — Make your paper</h2>
-      <h3>Paste your questions <span class="ml" lang="ml">ചോദ്യങ്ങൾ ഇവിടെ പേസ്റ്റ് ചെയ്യുക</span></h3>
+      <h3 id="sec-paste">Paste your questions <span class="ml" lang="ml">ചോദ്യങ്ങൾ ഇവിടെ പേസ്റ്റ് ചെയ്യുക</span></h3>
       <p class="hint">Copy your questions from WhatsApp or Word and paste them below.
       Then tap the green button. We will make it neat for you — correct alignment,
       sections and marks. <span lang="ml">ബാക്കി ഞങ്ങൾ ശരിയാക്കാം.</span></p>
@@ -61,13 +62,15 @@
         <button id="btn-fix-paper" type="button" class="primary">✨ Make my paper neat</button>
         <button id="btn-paste-example" type="button">Show me an example</button>
       </div>
-      <p class="hint"><b>Or upload your Word or PDF file</b> (.docx / .pdf) — we will read it and
+      <h3 id="sec-fix">Fix alignment — upload ready paper</h3>
+      <p class="hint"><b>Upload your Word or PDF file</b> (.docx / .pdf) — we will read it and
       correct the alignment automatically.
       <span lang="ml">Word ഫയൽ അപ്‌ലോഡ് ചെയ്യാം.</span></p>
       <label>Choose Word / PDF file
         <input id="word-file" type="file" accept=".docx,.pdf,.txt">
       </label>
       <hr>
+      <h3 id="sec-generate">✨ Generate question paper from lesson</h3>
       <p class="hint"><b>No questions ready?</b> Paste your lesson/chapter text
       below. We will make questions and answers from your lesson automatically.
       <span lang="ml">പാഠം പേസ്റ്റ് ചെയ്യൂ, ചോദ്യങ്ങൾ ഞങ്ങൾ ഉണ്ടാക്കാം.</span></p>
@@ -97,12 +100,13 @@
       <span lang="ml">പാഠപുസ്തകത്തിന്റെ ഫോട്ടോകൾ അയക്കാം.</span></p>
       <div id="lesson-file-list"></div>
       <button id="btn-read-files" type="button" class="primary big-btn" hidden>
-        📖 Read these files</button>
+        1️⃣ Read these files</button>
       <p id="lesson-status" class="hint" role="status"></p>
       <button id="btn-generate" type="button" class="primary big-btn">
-        ✨ Make questions from my lesson</button>
+        2️⃣ ✨ Make questions from my lesson</button>
       <hr>
-      <p class="hint"><b>Kindergarten / LKG / UKG paper?</b>
+      <h3 id="sec-kg">🌈 Kindergarten / LKG / UKG paper</h3>
+      <p class="hint"><b>For small children.</b>
       Big letters, tracing, pictures and colouring activities for small children.
       <span lang="ml">ചെറിയ കുട്ടികൾക്കായി.</span></p>
       <label>Choose class
@@ -161,7 +165,7 @@
     <div class="card">
       <h2>Step 4 — Download, print or share
         <span class="ml" lang="ml">ഡൗൺലോഡ് ചെയ്യുക</span></h2>
-      <p class="hint">Your paper is ready. Tap the green button below.
+      <p class="hint">When your paper looks correct in Preview, tap the green button below.
       On the next screen, choose <b>“Save as PDF”</b> to download,
       or choose your printer to print.</p>
       <button id="btn-print-paper" type="button" class="primary big-btn">
@@ -255,7 +259,7 @@
   </div>
 </template>
 
-<script src="app.js?v=22"></script>
+<script src="app.js?v=23"></script>
 <script data-goatcounter="https://ashiique-teacher-tools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

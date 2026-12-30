@@ -242,7 +242,9 @@ function renderPreview() {
   state.sections.forEach((section, si) => {
     html += `<h3 class="section-title"><span>${LETTERS[si] || si + 1}. ${esc(section.title)}</span>
              <span>(${sectionMarks(section)} marks)</span></h3>`;
-    if (section.instruction) html += `<p class="instruction">${esc(section.instruction)}</p>`;
+    if (section.instruction &&
+        !section.instruction.toLowerCase().includes(section.title.toLowerCase().slice(0, 12)))
+      html += `<p class="instruction">${esc(section.instruction)}</p>`;
     html += `<ol class="questions">`;
     section.questions.forEach((q) => {
       html += `<li>${esc(q.text)}`;
@@ -323,13 +325,15 @@ $("#btn-add-section").addEventListener("click", () => {
 });
 
 $("#btn-sample").addEventListener("click", () => {
-  if (state.sections.length && !confirm("Show the sample paper? Your current paper will be removed.")) return;
+  if (state.sections.length && !confirm("Show SAMPLE paper? This is only an example. Your current paper will be removed.\n\nസാമ്പിൾ പേപ്പർ കാണിക്കട്ടെ? ഇത് ഉദാഹരണം മാത്രമാണ്.")) return;
   state = samplePaper();
   update();
+  alert("This is a SAMPLE paper (example only). Change school name and questions in Steps 2 and 3 to make it yours.\n\nഇത് സാമ്പിൾ മാത്രമാണ്.");
+  scrollToEl("#preview-wrap");
 });
 
 $("#btn-clear").addEventListener("click", () => {
-  if (!confirm("Remove everything and start again?")) return;
+  if (!confirm("Remove everything and start again?\n\nഎല്ലാം മായ്ച്ച് വീണ്ടും തുടങ്ങട്ടെ?")) return;
   state = blankPaper();
   update();
 });
@@ -661,7 +665,7 @@ $("#btn-fix-paper")?.addEventListener("click", () => {
     return;
   }
   if (state.sections.some((s) => s.questions.some((q) => q.text.trim())) &&
-      !confirm("Make a new neat paper from what you pasted? The old paper will be removed.")) return;
+      !confirm("Make new paper? Old paper will be removed. Tap OK to continue.\n\nപുതിയ പേപ്പർ ഉണ്ടാക്കട്ടെ? OK അമർത്തുക.")) return;
   // Keep existing header details if the pasted text did not include them
   state = {
     school: parsed.school || state.school,
@@ -789,7 +793,7 @@ $("#btn-generate")?.addEventListener("click", () => {
     return;
   }
   if (state.sections.some(s => s.questions.some(q => q.text.trim())) &&
-      !confirm("Make a new paper from your lesson? The old paper will be removed.")) return;
+      !confirm("Make new paper from lesson? Old paper will be removed. Tap OK to continue.\n\nപാഠത്തിൽ നിന്ന് പുതിയ പേപ്പർ ഉണ്ടാക്കട്ടെ? OK അമർത്തുക.")) return;
   state = { ...state, maxMarks: total, sections };
   update();
   scrollToEl("#preview-wrap");

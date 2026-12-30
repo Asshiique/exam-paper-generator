@@ -248,3 +248,10 @@ label { font-size: 1rem; }
 .file-row{display:flex;justify-content:space-between;align-items:center;gap:.8rem;
   background:#fff;border:1px solid #d4dae1;border-radius:10px;padding:.6rem .8rem;margin:.4rem 0}
 .file-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+html{scroll-behavior:smooth}
+h3[id]{scroll-margin-top:90px}
+input[type="file"]{padding:1rem;background:#eef6f2;border:2px dashed var(--accent,#1d6f5c);
+  border-radius:12px;width:100%;font-size:1rem}
+.header-feedback{background:#25d366;color:#fff;font-weight:700;padding:.65rem 1rem;
+  border-radius:10px;text-decoration:none;display:inline-block}
