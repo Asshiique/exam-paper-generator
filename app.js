@@ -42,11 +42,11 @@ function samplePaper() {
         instruction: "Choose the correct answer. (3 \u00d7 1 = 3)",
         questions: [
           { type: "mcq", marks: 1, text: "What is the opposite of 'happy'?",
-            options: "Sad\nGlad\nJoyful", answer: "(a) Sad" },
+            options: "Sad\nGlad\nJoyful\nHappy", answer: "(a) Sad" },
           { type: "mcq", marks: 1, text: "Which is a noun?",
-            options: "Run\nBook\nQuickly", answer: "(b) Book" },
+            options: "Run\nBook\nQuickly\nBeautiful", answer: "(b) Book" },
           { type: "mcq", marks: 1, text: "The sun rises in the _____.",
-            options: "West\nNorth\nEast", answer: "(c) East" }
+            options: "West\nNorth\nEast\nSouth", answer: "(c) East" }
         ]
       },
       {
@@ -59,7 +59,7 @@ function samplePaper() {
       },
       {
         title: "Answer the following",
-        instruction: "Answer in two or three sentences. (1 \u00d7 5 = 5)",
+        instruction: "Write five sentences. (1 \u00d7 5 = 5)",
         questions: [
           { type: "long", marks: 5, text: "Write five sentences about your school.", options: "", answer: "Any five correct sentences." }
         ]
@@ -237,8 +237,8 @@ function renderEditor() {
 /* ---------------- Preview rendering ---------------- */
 function answerLines(q) {
   const counts = state.answerInPaper
-    ? { mcq: 1, fill: 1, short: 3, long: 8, code: 8 }
-    : { short: 2, long: 6, code: 8 };
+    ? { short: 3, long: 8, code: 8, name: 2, oneword: 1 }
+    : {};
   const n = counts[q.type] || 0;
   if (!n) return "";
   return `<div class="answer-lines">${"<div></div>".repeat(n)}</div>`;
@@ -373,8 +373,8 @@ $("#btn-add-section").addEventListener("click", () => {
 });
 
 $("#btn-sample").addEventListener("click", () => {
-  if (state.sections.length && !confirm("Show SAMPLE paper? This is only an example. Your current paper will be removed.\n\nസാമ്പിൾ പേപ്പർ കാണിക്കട്ടെ? ഇത് ഉദാഹരണം മാത്രമാണ്.")) return;
-  state = samplePaper();
+  if (state.sections.length && !confirm("Show SAMPLE paper? This is only an example. Your current paper is saved in My papers and you can undo after.\n\nസാമ്പിൾ പേപ്പർ കാണിക്കട്ടെ? ഇത് ഉദാഹരണം മാത്രമാണ്.")) return;
+  backupBeforeReplace(); state = samplePaper();
   update();
   alert("This is a SAMPLE paper (example only). Change school name and questions in Steps 2 and 3 to make it yours.\n\nഇത് സാമ്പിൾ മാത്രമാണ്.");
   setView("paper"); scrollToEl("#preview-wrap");
@@ -727,7 +727,9 @@ $("#word-file")?.addEventListener("change", async (event) => {
 });
 
 $("#btn-paste-example")?.addEventListener("click", () => {
+  if ($("#paste-box").value.trim() && $("#paste-box").value !== PASTE_EXAMPLE && !confirm("Replace your pasted questions with the example?")) return;
   $("#paste-box").value = PASTE_EXAMPLE;
+  try{localStorage.setItem("paste-draft",PASTE_EXAMPLE);}catch{}
   $("#paste-box").focus();
 });
 
@@ -740,9 +742,9 @@ $("#btn-fix-paper")?.addEventListener("click", () => {
     return;
   }
   if (state.sections.some((s) => s.questions.some((q) => q.text.trim())) &&
-      !confirm("Make new paper? Old paper will be removed. Tap OK to continue.\n\nപുതിയ പേപ്പർ ഉണ്ടാക്കട്ടെ? OK അമർത്തുക.")) return;
+      !confirm("Make new paper? Old paper is saved in My papers and you can undo after. Tap OK to continue.\n\nപുതിയ പേപ്പർ ഉണ്ടാക്കട്ടെ? OK അമർത്തുക.")) return;
   // Keep existing header details if the pasted text did not include them
-  state = {
+  backupBeforeReplace(); state = {
     school: parsed.school || state.school,
     exam: parsed.exam || state.exam,
     className: parsed.className || state.className,
@@ -835,31 +837,33 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
   const shortMarks = totalMarks - nMcq - nFill - nTf;
   const nShort = Math.max(1, Math.floor(shortMarks / 2));
   let idx = 0;
-  const next = () => usable[(idx++) % usable.length];
+  const next = () => idx < usable.length ? usable[idx++] : null;
   const blank = (item) => {
     const key = item.keys[0];
     return { key, text: item.s.replace(new RegExp("\\b" + key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b"), "_____") };
   };
   const mcq = [], fill = [], tf = [], short = [];
   for (let i = 0; i < nMcq; i++) {
-    const { key, text: q } = blank(next());
+    const item = next(); if(!item) break;
+    const { key, text: q } = blank(item);
     const opts = [...new Set([key, ...distractors(key, i * 13 + 3), ...distractors(key, i * 7 + 20)])].slice(0,4); while(opts.length<4) opts.push("None of these");
     const order = opts.map((_,j)=>opts[(i+j)%opts.length]);
     const letter = "abcd"[order.indexOf(key)];
     mcq.push({ type: "mcq", marks: 1, text: q, options: order.join("\n"), answer: `(${letter}) ${key}`, image: "" });
   }
   for (let i = 0; i < nFill; i++) {
-    const { key, text: q } = blank(next());
+    const item = next(); if(!item) break;
+    const { key, text: q } = blank(item);
     fill.push({ type: "fill", marks: 1, text: q, options: "", answer: key, image: "" });
   }
   for (let i = 0; i < nTf; i++) {
-    const item = next();
+    const item = next(); if(!item) break;
     if (i % 2 === 0) {
-      tf.push({ type: "fill", marks: 1, text: `True or False: ${item.s}`, options: "", answer: "True", image: "" });
+      tf.push({ type: "truefalse", marks: 1, text: `True or False: ${item.s}`, options: "", answer: "True", image: "" });
     } else {
       const key = item.keys[0];
       const wrong = distractors(key, i * 11 + 5)[0] || "something else";
-      tf.push({ type: "fill", marks: 1, text: `True or False: ${item.s.replace(key, wrong)}`, options: "", answer: `False (correct: ${key})`, image: "" });
+      tf.push({ type: "truefalse", marks: 1, text: `True or False: ${item.s.replace(key, wrong)}`, options: "", answer: `False (correct: ${key})`, image: "" });
     }
   }
   const thinking = [
@@ -871,7 +875,7 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
     (item) => `Compare this with something you know from your life: "${item.s}"`
   ];
   for (let i = 0; i < nShort; i++) {
-    const item = next();
+    const item = next(); if(!item) break;
     let q;
     if (level === "easy") q = `Answer from the lesson: ${item.s.replace(/[.!?]$/, "")} — write about it.`;
     else if (level === "creative") q = thinking[i % thinking.length](item);
@@ -883,7 +887,7 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
       marks: 2, text: q, options: "",
       answer: `From the lesson: ${item.s} (Accept the student's own thinking with reasons.)`, image: "" });
   }
-  if (short.length) short[short.length - 1].marks += shortMarks - nShort * 2;
+  if (short.length) short[short.length - 1].marks += totalMarks - (mcq.length + fill.length + tf.length + short.reduce((a,q)=>a+q.marks,0));
   const sections = [
     { title: T.mcq, instruction: T.mcqI, questions: mcq },
     { title: T.fill, instruction: T.fillI + (document.querySelector("#gen-wordbank")?.checked && fill.length ? " Word bank: " + fill.map(q=>q.answer).sort().join(", ") + "." : ""), questions: fill },
@@ -911,8 +915,8 @@ $("#btn-generate")?.addEventListener("click", async () => {
     return;
   }
   if (state.sections.some(s => s.questions.some(q => q.text.trim())) &&
-      !confirm("Make new paper from lesson? Old paper will be removed. Tap OK to continue.\n\nപാഠത്തിൽ നിന്ന് പുതിയ പേപ്പർ ഉണ്ടാക്കട്ടെ? OK അമർത്തുക.")) return;
-  state = { ...state, maxMarks: total, sections,
+      !confirm("Make new paper from lesson? Old paper is saved in My papers and you can undo after. Tap OK to continue.\n\nപാഠത്തിൽ നിന്ന് പുതിയ പേപ്പർ ഉണ്ടാക്കട്ടെ? OK അമർത്തുക.")) return;
+  backupBeforeReplace(); state = { ...state, maxMarks: total, sections,
             font: ({ ml: "malayalam", hi: "hindi", ur: "urdu", ar: "urdu" })[$("#gen-lang")?.value] || state.font };
   update();
   if (!state.school.trim() || !state.className.trim() || !state.subject.trim()) {
@@ -1055,10 +1059,10 @@ function kgPaper(cls) {
 $("#btn-kg")?.addEventListener("click", () => {
   const cls = $("#kg-class").value;
   if (state.sections.some(s => s.questions.some(q => q.text.trim())) &&
-      !confirm(`Make a ${cls} paper? The old paper will be removed.`)) return;
+      !confirm(`Make a ${cls} paper? The old paper is saved in My papers and you can undo after.`)) return;
   const { sections, total } = kgPaper(cls);
-  state = { ...state, className: cls, subject: cls === "Kindergarten" ? "Activity" : "English",
-            maxMarks: total, answerInPaper: true, sections };
+  backupBeforeReplace(); state = { ...state, className: cls, subject: cls === "Kindergarten" ? "Activity" : "English",
+            maxMarks: total, answerInPaper: true, textSize: 16, headingSize: 20, time: "30 minutes", sections };
   update();
   setView("paper"); scrollToEl("#preview-wrap");
   alert(`${cls} paper is ready with name lines and big letters. Check it, add pictures if you like, then download in Step 4.`);
@@ -1103,7 +1107,7 @@ $("#btn-maths")?.addEventListener("click", () => {
                      options: "", answer: String(ans), image: "" });
   }
   if (state.sections.some(s => s.questions.some(q => q.text.trim())) &&
-      !confirm("Make Maths sums paper? Old paper will be removed. Tap OK.\n\nകണക്ക് ചോദ്യങ്ങൾ ഉണ്ടാക്കട്ടെ? OK അമർത്തുക.")) return;
+      !confirm("Make Maths sums paper? Old paper is saved in My papers. Tap OK.\n\nകണക്ക് ചോദ്യങ്ങൾ ഉണ്ടാക്കട്ടെ? OK അമർത്തുക.")) return;
   state = { ...state, maxMarks: count,
     sections: [{ title: "Do the following sums", instruction: "Write the answer.", questions }] };
   update();
@@ -1513,3 +1517,15 @@ document.addEventListener("click", (e) => {
 document.querySelector("#gen-wordbank")?.addEventListener("change", e=>{
   alert(e.target.checked ? "Word bank will appear when you click Make questions." : "Word bank off.");
 });
+
+// Undo last replace
+let lastBackup = null;
+function backupBeforeReplace(){ try{ lastBackup = JSON.stringify(state); saveToHistory(); const b=document.getElementById("btn-undo-replace"); if(b) b.style.display=""; }catch{} }
+(function(){ const bar=document.querySelector(".preview-actions"); if(!bar||document.getElementById("btn-undo-replace"))return;
+ const b=document.createElement("button"); b.id="btn-undo-replace"; b.type="button"; b.textContent="↩ Undo last replace"; b.style.display="none";
+ b.onclick=()=>{ if(!lastBackup)return; state=JSON.parse(lastBackup); lastBackup=null; b.style.display="none"; update(); setView("paper"); };
+ bar.appendChild(b); })();
+// Paste draft persists
+(function(){ const box=$("#paste-box"); if(!box)return;
+ try{ const d=localStorage.getItem("paste-draft"); if(d && !box.value) box.value=d; }catch{}
+ box.addEventListener("input",()=>{ try{localStorage.setItem("paste-draft",box.value);}catch{} }); })();
