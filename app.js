@@ -1296,7 +1296,6 @@ $("#btn-new-paper")?.addEventListener("click", () => {
 ["pv-pdf","pv-word","btn-print-paper","btn-word"].forEach(id =>
   document.getElementById(id)?.addEventListener("click", () => {
     setTimeout(() => {
-      if (confirm("Download done? Start a NEW paper now? Current paper will be cleaned.\nTap Cancel to keep editing this paper.\n\nപുതിയ ചോദ്യപേപ്പർ തുടങ്ങണോ?"))
         { state = { ...blankPaper(), school: state.school, font: state.font,
             textSize: state.textSize, headingSize: state.headingSize };
           update(); setView("paper"); window.scrollTo({top:0,behavior:"smooth"}); }
