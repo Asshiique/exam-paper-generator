@@ -1233,7 +1233,10 @@ function renderHistory() {
   if (!host) return;
   let list = [];
   try { list = JSON.parse(localStorage.getItem("exam-papers-history") || "[]"); } catch {}
-  if (!list.length) { host.innerHTML = ""; return; }
+  if (!list.length) {
+    host.innerHTML = "<p class='hint'><b>📚 My papers</b> — your created papers will appear here. Generate or download a paper first.</p>";
+    return;
+  }
   host.innerHTML = "<p class='hint'><b>📚 My papers</b> — tap to open an old paper:</p>" +
     list.map((p, idx) =>
       `<div class="file-row"><button type="button" data-open-paper="${idx}">📄 ${esc(p.name)}<br><small>${esc(p.when)}</small></button>
