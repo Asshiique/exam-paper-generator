@@ -691,7 +691,7 @@ function keywordsOf(sentence) {
     (idx > 0 && /^[A-Z][a-z]+$/.test(w)) ||
     (w.length >= 7 && !STOPWORDS.has(w.toLowerCase())));
 }
-function generateFromLesson(text, totalMarks) {
+function generateFromLesson(text, totalMarks, level = "normal") {
   const sentences = lessonSentences(text);
   const usable = sentences.map(s => ({ s, keys: keywordsOf(s) })).filter(x => x.keys.length);
   if (usable.length < 4) return null;
@@ -706,9 +706,15 @@ function generateFromLesson(text, totalMarks) {
     }
     return out;
   };
-  const nMcq = Math.round(totalMarks * 0.25);
-  const nFill = Math.round(totalMarks * 0.25);
-  const nTf = Math.round(totalMarks * 0.25);
+  const mix = {
+    easy:     { mcq: 0.35, fill: 0.35, tf: 0.20 },
+    normal:   { mcq: 0.25, fill: 0.25, tf: 0.25 },
+    hard:     { mcq: 0.20, fill: 0.15, tf: 0.15 },
+    creative: { mcq: 0.15, fill: 0.10, tf: 0.10 }
+  }[level] || { mcq: 0.25, fill: 0.25, tf: 0.25 };
+  const nMcq = Math.round(totalMarks * mix.mcq);
+  const nFill = Math.round(totalMarks * mix.fill);
+  const nTf = Math.round(totalMarks * mix.tf);
   const shortMarks = totalMarks - nMcq - nFill - nTf;
   const nShort = Math.max(1, Math.floor(shortMarks / 2));
   let idx = 0;
@@ -739,9 +745,26 @@ function generateFromLesson(text, totalMarks) {
       tf.push({ type: "fill", marks: 1, text: `True or False: ${item.s.replace(key, wrong)}`, options: "", answer: `False (correct: ${key})`, image: "" });
     }
   }
+  const thinking = [
+    (item) => `Why do you think this is important? "${item.s}" Give two reasons.`,
+    (item) => `What will happen if this changes? Think and write: "${item.s}"`,
+    (item) => `How is this useful in our daily life? "${item.s}"`,
+    (item) => `Imagine you are a part of this lesson. Write what you will do: "${item.s}"`,
+    (item) => `Do you agree with this? Give your opinion with reasons: "${item.s}"`,
+    (item) => `Compare this with something you know from your life: "${item.s}"`
+  ];
   for (let i = 0; i < nShort; i++) {
     const item = next();
-    short.push({ type: "short", marks: 2, text: `Write in your own words: ${item.s.replace(/[.!?]$/, "")} — explain.`, options: "", answer: item.s, image: "" });
+    let q;
+    if (level === "easy") q = `Answer from the lesson: ${item.s.replace(/[.!?]$/, "")} — write about it.`;
+    else if (level === "creative") q = thinking[i % thinking.length](item);
+    else if (level === "hard") q = i % 2 ? thinking[i % thinking.length](item)
+      : `Explain in detail and give an example: ${item.s.replace(/[.!?]$/, "")}.`;
+    else q = i % 3 === 2 ? thinking[i % thinking.length](item)
+      : `Write in your own words: ${item.s.replace(/[.!?]$/, "")} — explain.`;
+    short.push({ type: level === "creative" || level === "hard" ? "long" : "short",
+      marks: 2, text: q, options: "",
+      answer: `From the lesson: ${item.s} (Accept the student's own thinking with reasons.)`, image: "" });
   }
   if (short.length) short[short.length - 1].marks += shortMarks - nShort * 2;
   const sections = [
@@ -760,7 +783,7 @@ $("#btn-generate")?.addEventListener("click", () => {
     return;
   }
   const total = Number($("#gen-marks").value) || 20;
-  const sections = generateFromLesson(text, total);
+  const sections = generateFromLesson(text, total, $("#gen-level").value);
   if (!sections) {
     alert("Sorry, I could not make questions from this text. Paste the full lesson and try again.");
     return;
@@ -771,4 +794,51 @@ $("#btn-generate")?.addEventListener("click", () => {
   update();
   scrollToEl("#preview-wrap");
   alert("Your paper is ready. Please check the questions in Step 3, correct anything, then download in Step 4.");
+});
+
+// ---------- Upload textbook: Word/PDF/photos -> lesson text ----------
+async function ocrImage(file, status, n, total) {
+  if (!window.Tesseract) {
+    status.textContent = "Preparing photo reader...";
+    await new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+      script.onload = resolve; script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+  status.textContent = `Reading photo ${n} of ${total}... please wait.`;
+  const { data } = await window.Tesseract.recognize(file, "eng", {
+    logger: (m) => {
+      if (m.status === "recognizing text")
+        status.textContent = `Reading photo ${n} of ${total}... ${Math.round(m.progress * 100)}%`;
+    }
+  });
+  return data.text;
+}
+
+$("#lesson-file")?.addEventListener("change", async (event) => {
+  const files = [...event.target.files];
+  if (!files.length) return;
+  const status = $("#lesson-status");
+  const parts = [];
+  try {
+    for (let n = 0; n < files.length; n++) {
+      const file = files[n];
+      const lower = file.name.toLowerCase();
+      status.textContent = `Reading file ${n + 1} of ${files.length}...`;
+      if (file.type.startsWith("image/")) parts.push(await ocrImage(file, status, n + 1, files.length));
+      else if (lower.endsWith(".pdf")) parts.push(await pdfToText(file));
+      else if (lower.endsWith(".txt")) parts.push(await file.text());
+      else parts.push(await docxToText(file));
+    }
+    const text = parts.join("\n").trim();
+    if (!text) { status.textContent = "Sorry, I could not read text from those files. Try clearer photos."; return; }
+    $("#lesson-box").value = text;
+    status.textContent = "✅ Lesson read successfully. Now tap the green button below to make questions.";
+    $("#btn-generate").scrollIntoView({ behavior: "smooth", block: "center" });
+  } catch (err) {
+    status.textContent = "Sorry, I could not read that file. Try a Word/PDF file or clearer photos.";
+  }
+  event.target.value = "";
 });

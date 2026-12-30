@@ -50,6 +50,14 @@
       <label>Your lesson text
         <textarea id="lesson-box" rows="6" placeholder="Paste the chapter or lesson here..."></textarea>
       </label>
+      <label>Question level
+        <select id="gen-level">
+          <option value="easy">Easy — direct questions from the lesson</option>
+          <option value="normal" selected>Normal — direct + some thinking</option>
+          <option value="hard">Hard — more thinking, less direct</option>
+          <option value="creative">Creative — thinking and imagination questions</option>
+        </select>
+      </label>
       <label>Total marks
         <select id="gen-marks">
           <option value="10">10 marks</option>
@@ -57,6 +65,13 @@
           <option value="40">40 marks</option>
         </select>
       </label>
+      <label>Or upload textbook pages — Word, PDF or photos
+        <input id="lesson-file" type="file" accept=".docx,.pdf,.txt,image/*" multiple>
+      </label>
+      <p class="hint">You can select <b>many photos</b> of textbook pages together.
+      We will read the text from the photos for you.
+      <span lang="ml">പാഠപുസ്തകത്തിന്റെ ഫോട്ടോകൾ അയക്കാം.</span></p>
+      <p id="lesson-status" class="hint" role="status"></p>
       <button id="btn-generate" type="button" class="primary big-btn">
         ✨ Make questions from my lesson</button>
     </div>
