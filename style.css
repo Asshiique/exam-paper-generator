@@ -299,3 +299,7 @@ input[type="file"]{padding:1rem;background:#eef6f2;border:2px dashed var(--accen
 .paper-subject{margin:0 0 .4rem}
 .paper .meta{margin-top:.2rem;line-height:1.35}
 .paper h3.section-title{margin-top:.8rem}
+
+.preview-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}
+.preview-actions button{flex:1;min-width:110px;padding:.8rem .5rem;font-size:1rem;font-weight:700}
+@media print{.preview-actions{display:none!important}}

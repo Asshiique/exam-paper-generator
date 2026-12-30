@@ -1152,3 +1152,8 @@ $("#btn-mic")?.addEventListener("click", () => {
   rec.start();
   alert("🎤 Listening... speak your change now.");
 });
+
+$("#pv-pdf")?.addEventListener("click", () => $("#btn-print-paper")?.click());
+$("#pv-print")?.addEventListener("click", () => $("#btn-print-only")?.click());
+$("#pv-word")?.addEventListener("click", () => $("#btn-word")?.click());
+$("#pv-answers")?.addEventListener("click", () => $("#btn-print-key")?.click());
