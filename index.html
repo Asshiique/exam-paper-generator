@@ -135,7 +135,13 @@
         <input id="f-school" type="text" placeholder="e.g. ABC School">
       </label>
       <label>Exam name (example: Second Term)
-        <input id="f-exam" type="text" placeholder="e.g. Second Term Examination">
+        <input id="f-exam" type="text" list="exam-options" placeholder="Select or type exam name">
+        <datalist id="exam-options">
+          <option value="PT-1 Examination"></option><option value="PT-2 Examination"></option>
+          <option value="First Term Examination"></option><option value="Second Term Examination"></option>
+          <option value="Third Term Examination"></option><option value="Annual Examination"></option>
+          <option value="Unit Test"></option><option value="Model Examination"></option>
+        </datalist>
       </label>
       <div class="row">
         <label>Class
@@ -151,15 +157,38 @@
           </select>
         </label>
         <label>Subject
-          <input id="f-subject" type="text" placeholder="e.g. English">
+          <input id="f-subject" type="text" list="subject-options" placeholder="Select or type subject">
+          <datalist id="subject-options">
+            <option value="English"></option><option value="Malayalam"></option>
+            <option value="Hindi"></option><option value="Urdu"></option><option value="Arabic"></option>
+            <option value="Mathematics"></option><option value="Science"></option>
+            <option value="Social Science"></option><option value="IT"></option>
+            <option value="EVS"></option><option value="GK"></option>
+          </datalist>
         </label>
       </div>
       <div class="row">
         <label>Time (example: 1 hour)
-          <input id="f-time" type="text" placeholder="e.g. 1 hour">
+          <select id="f-time">
+            <option value="">Select time</option>
+            <option value="30 minutes">30 minutes</option>
+            <option value="45 minutes">45 minutes</option>
+            <option value="1 hour">1 hour</option>
+            <option value="1.5 hours">1.5 hours</option>
+            <option value="2 hours">2 hours</option>
+            <option value="2.5 hours">2.5 hours</option>
+            <option value="3 hours">3 hours</option>
+          </select>
         </label>
         <label>Total marks
-          <input id="f-marks" type="number" min="1" placeholder="e.g. 20">
+          <select id="f-marks">
+            <option value="">Select marks</option>
+            <option value="10">10</option><option value="20">20</option>
+            <option value="25">25</option><option value="30">30</option>
+            <option value="40">40</option><option value="50">50</option>
+            <option value="60">60</option><option value="80">80</option>
+            <option value="100">100</option>
+          </select>
         </label>
       </div>
       <div class="row">
