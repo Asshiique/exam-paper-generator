@@ -1350,11 +1350,7 @@ $("#lesson-box")?.addEventListener("input", (e) => {
 });
 renderSavedLesson();
 
-$("#btn-edit-preview")?.addEventListener("click", () => {
-  const pv = $("#preview");
-  const on = pv.contentEditable !== "true";
-  pv.contentEditable = on ? "true" : "false";
-  pv.style.outline = on ? "3px dashed #16a34a" : "";
-  $("#btn-edit-preview").textContent = on ? "✅ Done editing" : "✏️ Edit in preview";
-  if (on) alert("Tap any word in the preview and type to change it. Then download/print.\n\nപ്രിവ്യൂവിൽ തൊട്ട് എഡിറ്റ് ചെയ്യാം.");
-});
+
+// Preview is directly editable, no button needed
+const pvEl = $("#preview");
+if (pvEl) { pvEl.contentEditable = "true"; pvEl.title = "Tap to edit"; }
