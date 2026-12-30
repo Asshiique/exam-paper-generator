@@ -103,6 +103,10 @@ const fieldMap = [
 ];
 
 function renderEditor() {
+  const fm = $("#f-marks");
+  if (fm && state.maxMarks !== "" && state.maxMarks != null && ![...fm.options].some(o=>o.value===String(state.maxMarks))) {
+    const opt = document.createElement("option"); opt.value = String(state.maxMarks); opt.textContent = String(state.maxMarks); fm.appendChild(opt);
+  }
   for (const [sel, key] of fieldMap) $(sel).value = state[key] ?? "";
   const aip = $("#f-answer-in-paper"); if (aip) aip.checked = !!state.answerInPaper;
   const ts = $("#f-text-size"); if (ts) ts.value = String(state.textSize || 14);
@@ -277,7 +281,7 @@ function renderPreview() {
 
   state.sections.filter(sec => sec.questions.some(q => q.text.trim())).forEach((section, si) => {
     html += `<h3 class="section-title"><span>${LETTERS[si] || si + 1}. ${esc(/^\d+$/.test(section.title.trim())?"Answer the following":section.title)}</span>
-             <span>(${sectionMarks(section)} marks)</span></h3>`;
+             <span>(${sectionMarks(section)} ${sectionMarks(section)===1?"mark":"marks"})</span></h3>`;
     if (section.instruction &&
         !section.instruction.toLowerCase().includes(section.title.toLowerCase().slice(0, 12)))
       html += `<p class="instruction">${esc(section.instruction.replace(/\(\s*\d+\s*[*x]\s*\d+\s*=\s*\d+\s*\)/i, "").trim())}</p>`;
@@ -342,7 +346,7 @@ function update(rebuildEditor = true) {
     document.querySelectorAll("#sections-editor fieldset").forEach((fs, si) => {
       const legend = fs.querySelector("legend");
       if (legend && state.sections[si]) {
-        legend.textContent = `Section ${LETTERS[si] || si + 1} — ${sectionMarks(state.sections[si])} marks`;
+        legend.textContent = `Section ${LETTERS[si] || si + 1} — ${sectionMarks(state.sections[si])} ${sectionMarks(state.sections[si])===1?"mark":"marks"}`;
       }
     });
   }
@@ -1123,7 +1127,7 @@ $("#btn-word")?.addEventListener("click", () => {
   state.sections.filter(sec => sec.questions.some(q => q.text.trim())).forEach((section, si) => {
     body += `<table width="100%" style="margin-top:14pt"><tr>
       <td align="left"><b>${LETTERS[si] || si + 1}. ${esc(section.title.toUpperCase())}</b></td>
-      <td align="right"><b>(${sectionMarks(section)} MARKS)</b></td></tr></table>`;
+      <td align="right"><b>(${sectionMarks(section)} ${sectionMarks(section)===1?"MARK":"MARKS"})</b></td></tr></table>`;
     if (section.instruction)
       body += `<p style="margin:2pt 0"><i>${esc(section.instruction)}</i></p>`;
     section.questions.filter(q => q.text.trim()).forEach((q, qi) => {
@@ -1193,8 +1197,17 @@ function regenerateSection(sec, typeName) {
 }
 
 // ---------- Tell-me edits (type or speak) ----------
-function applyTellEdit(raw) {
+function applyTellEdit(raw, quiet) {
   const t = String(raw || "").trim();
+  if (!quiet && /\s+and\s+/i.test(t)) {
+    const parts = t.split(/\s+and\s+/i).map(x=>x.trim()).filter(Boolean);
+    const kw = /^(change\s+)?(class|subject|school|exam|total\s+marks|marks|time|font|remove question|add question)\b/i;
+    if (parts.length > 1 && parts.every(p=>kw.test(p))) {
+      const results = parts.map(p=>applyTellEdit(p, true));
+      if (results.every(Boolean)) { const box=$("#tell-box"); if(box) box.value=""; update(); setView("paper"); alert("✅ " + results.join("\n")); return; }
+      alert("Sorry, one part was not understood. Please do one change at a time.\n\nഒരു സമയം ഒരു മാറ്റം മാത്രം ചെയ്യുക."); return;
+    }
+  }
   const low = t.toLowerCase();
   let done = "";
   let m;
@@ -1202,9 +1215,15 @@ function applyTellEdit(raw) {
     const idx = "abc123".indexOf(m[1].toLowerCase()) % 3;
     if (state.sections[idx]) { state.sections[idx].title = m[2].trim(); done = "Section name changed to " + m[2].trim(); }
   }
-  else if ((m = t.match(/(?:change\s+)?school\s*(?:name\s*)?(?:to|=)?\s*(.+)/i))) { state.school = m[1].trim(); done = "School name changed"; }
-  else if ((m = t.match(/(?:change\s+)?subject\s*(?:to|=)?\s*(.+)/i))) { state.subject = m[1].trim(); done = "Subject changed to " + state.subject; }
+  else if ((m = t.match(/(?:change\s+)?school\s*(?:name\s*)?(?:to|=)?\s*(.+)/i))) { state.school = m[1].split(/\s+and\s+/i)[0].trim(); done = "School name changed"; }
+  else if ((m = t.match(/(?:change\s+)?subject\s*(?:to|=)?\s*(.+)/i))) { state.subject = m[1].split(/\s+and\s+/i)[0].trim(); done = "Subject changed to " + state.subject; }
   else if ((m = t.match(/exam\s*(?:name\s*)?(?:to|=)?\s*(.+)/i))) { state.exam = m[1].trim(); done = "Exam changed to " + state.exam; }
+  else if ((m = low.match(/^(?:change\s+|set\s+)?(?:total\s+)?marks?\s*(?:to|=)?\s*(\d+)$/))) { state.maxMarks = m[1]; done = "Total marks changed to " + m[1]; }
+  else if ((m = low.match(/^(?:change\s+|set\s+)?class\s*(?:to|=)?\s*(\d+|[ivx]+)$/))) {
+    const n = /^\d+$/.test(m[1]) ? Number(m[1]) : null;
+    if (n !== null && (n < 1 || n > 12)) { if(!quiet) alert("Class must be 1 to 12."); return ""; }
+    state.className = m[1].toUpperCase(); done = "Class changed to " + state.className;
+  }
   else if ((m = t.match(/change\s+(.+?)\s+to\s+(.+)/i))) {
     const from = m[1].trim(), to = m[2].trim();
     let hit = false;
@@ -1228,8 +1247,8 @@ function applyTellEdit(raw) {
     done = hit ? `Changed "${from}" to "${to}"` : "";
   }
   else if ((m = low.match(/class\s*(?:to|=)?\s*([0-9]+|[ivx]+)/))) { state.className = m[1].toUpperCase(); done = "Class changed to " + state.className; }
-  else if ((m = t.match(/subject\s*(?:to|=)?\s*(.+)/i))) { state.subject = m[1].trim(); done = "Subject changed to " + state.subject; }
-  else if ((m = t.match(/school\s*(?:name\s*)?(?:to|=)?\s*(.+)/i))) { state.school = m[1].trim(); done = "School name changed"; }
+  else if ((m = t.match(/subject\s*(?:to|=)?\s*(.+)/i))) { state.subject = m[1].split(/\s+and\s+/i)[0].trim(); done = "Subject changed to " + state.subject; }
+  else if ((m = t.match(/school\s*(?:name\s*)?(?:to|=)?\s*(.+)/i))) { state.school = m[1].split(/\s+and\s+/i)[0].trim(); done = "School name changed"; }
   else if ((m = low.match(/(?:change\s+)?(?:total\s+)?marks?\s*(?:to|=)?\s*(\d+)/))) { state.maxMarks = m[1]; done = "Total marks changed to " + m[1]; }
   else if ((m = low.match(/time\s*(?:to|=)?\s*(.+)/))) { state.time = m[1].trim(); done = "Time changed to " + state.time; }
   else if (/font.*(big|bigger|increase)|bigger/.test(low)) { state.textSize = Math.min(16, (state.textSize || 14) + 1); done = "Text size " + state.textSize; }
@@ -1249,9 +1268,12 @@ function applyTellEdit(raw) {
     done = "Question added";
   }
   if (!done) {
+    if (quiet) return "";
     alert("Sorry, I did not understand. Try: change class to 5, subject Maths, marks 20, remove question 2, font bigger.\n\nമനസ്സിലായില്ല. വീണ്ടും ശ്രമിക്കുക.");
     return;
   }
+  if (quiet) return done;
+  const tellBox = $("#tell-box"); if (tellBox) tellBox.value = "";
   update(); setView("paper");
   alert("✅ " + done);
 }
@@ -1282,6 +1304,17 @@ function paperFileName() {
     .filter(Boolean).join(" - ").replace(/[\\/:*?"<>|]/g, "").trim();
   return parts || "Question Paper";
 }
+function exportProblem() {
+  const total = totalMarks(), max = Number(state.maxMarks);
+  if (state.maxMarks && !Number.isNaN(max) && total !== max) return `Questions total ${total} marks, but paper says ${max} marks.`;
+  if (state.sections.some(sec=>sec.questions.some(q=>/new question/i.test(q.text)))) return "A question still says 'New question — tap to edit'.";
+  return "";
+}
+["btn-print-paper","btn-print-only","pv-pdf","pv-print","btn-word","pv-word","btn-print-key","pv-answers"].forEach(id =>
+  document.getElementById(id)?.addEventListener("click", (e) => {
+    const problem = exportProblem();
+    if (problem && !confirm("⚠ Please check before download:\n" + problem + "\n\nDownload anyway?")) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true));
 ["btn-print-paper","btn-print-only","pv-pdf","pv-print"].forEach(id =>
   document.getElementById(id)?.addEventListener("click", () => { document.title = paperFileName(); }, true));
 ["btn-print-key","pv-answers"].forEach(id =>
@@ -1323,7 +1356,7 @@ function romanClass(v) {
 function saveToHistory() {
   try {
     const key = "exam-papers-history";
-    const list = JSON.parse(localStorage.getItem(key) || "[]");
+    let list = JSON.parse(localStorage.getItem(key) || "[]");
     const name = paperFileName();
     const snap = JSON.stringify(state);
     if (list[0]?.snap === snap) return;
@@ -1337,6 +1370,9 @@ function renderHistory() {
   if (!host) return;
   let list = [];
   try { list = JSON.parse(localStorage.getItem("exam-papers-history") || "[]"); } catch {}
+  const seenNames = new Set();
+  const cleaned = list.filter(p => { if (seenNames.has(p.name)) return false; seenNames.add(p.name); return true; }).slice(0,5);
+  if (cleaned.length !== list.length) { list = cleaned; try{localStorage.setItem("exam-papers-history", JSON.stringify(list));}catch{} }
   if (!list.length) {
     host.innerHTML = "<p class='hint'><b>📚 My papers</b> — your created papers will appear here. Generate or download a paper first.</p>";
     return;
@@ -1344,7 +1380,7 @@ function renderHistory() {
   host.innerHTML = "<p class='hint'><b>📚 My papers</b> — tap to open an old paper:</p>" +
     list.map((p, idx) =>
       `<div class="file-row"><button type="button" data-open-paper="${idx}">📄 ${esc(p.name)}<br><small>${esc(p.when)}</small></button>
-       <button type="button" class="danger-outline" data-del-paper="${idx}">✕</button></div>`).join("");
+       <button type="button" class="danger-outline" data-del-paper="${idx}" aria-label="Delete saved paper ${esc(p.name)}">✕</button></div>`).join("");
   host.querySelectorAll("[data-open-paper]").forEach(btn =>
     btn.addEventListener("click", () => {
       const p = list[Number(btn.dataset.openPaper)];
@@ -1410,10 +1446,14 @@ document.body.classList.add("start-screen");
 
 // Hide manual read button (auto-read) and apply mode from URL hash
 
-if (location.hash.startsWith("#sec-")) {
-  document.body.classList.remove("start-screen");
-  showOnlyMode(location.hash.slice(1));
+function applyHashMode() {
+  if (location.hash.startsWith("#sec-")) {
+    document.body.classList.remove("start-screen");
+    showOnlyMode(location.hash.slice(1));
+  }
 }
+applyHashMode();
+window.addEventListener("hashchange", applyHashMode);
 
 // Personal place: saved lesson + file names, restored on reopen
 function renderSavedLesson() {
