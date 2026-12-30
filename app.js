@@ -5,7 +5,7 @@
  * Everything runs in the browser: no server, no sign-up, works offline.
  */
 
-const STORAGE_KEY = "exam-paper-generator-v1";
+const STORAGE_KEY = "exam-paper-generator-v2-clean";
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 let state = blankPaper();
