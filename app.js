@@ -1202,10 +1202,12 @@ function regenerateSection(sec, typeName) {
 
 // ---------- Tell-me edits (type or speak) ----------
 function applyTellEdit(raw, quiet) {
-  const t = String(raw || "").trim();
+  let t = String(raw || "").trim().replace(/^please\s+/i,"");
+  const WORDNUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,twentyfive:25,thirty:30,forty:40,fifty:50};
+  t=t.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty)\b(?=\s*(?:marks?\b|and\b|$))/gi,(w)=>WORDNUM[w.toLowerCase()]||w);
   if (!quiet && /\s+and\s+/i.test(t)) {
     const parts = t.split(/\s+and\s+/i).map(x=>x.trim()).filter(Boolean);
-    const kw = /^(change\s+)?(class|subject|school|exam|total\s+marks|marks|time|font|remove question|add question)\b/i;
+    const kw = /^(change\s+|set\s+|make\s+(?:the\s+)?)?(class|subject|school|exam|total\s+marks|marks|time|font|remove question|add question)\b/i;
     if (parts.length > 1 && parts.every(p=>kw.test(p))) {
       const results = parts.map(p=>applyTellEdit(p, true));
       if (results.every(Boolean)) { const box=$("#tell-box"); if(box) box.value=""; update(); setView("paper"); alert("✅ " + results.join("\n")); return; }
@@ -1222,7 +1224,7 @@ function applyTellEdit(raw, quiet) {
   else if ((m = t.match(/(?:change\s+)?school\s*(?:name\s*)?(?:to|=)?\s*(.+)/i))) { state.school = m[1].split(/\s+and\s+/i)[0].trim(); done = "School name changed"; }
   else if ((m = t.match(/(?:change\s+)?subject\s*(?:to|=)?\s*(.+)/i))) { state.subject = m[1].split(/\s+and\s+/i)[0].trim(); done = "Subject changed to " + state.subject; }
   else if ((m = t.match(/exam\s*(?:name\s*)?(?:to|=)?\s*(.+)/i))) { state.exam = m[1].trim(); done = "Exam changed to " + state.exam; }
-  else if ((m = low.match(/^(?:change\s+|set\s+)?(?:total\s+)?marks?\s*(?:to|=)?\s*(\d+)$/))) { state.maxMarks = m[1]; done = "Total marks changed to " + m[1]; }
+  else if ((m = low.match(/^(?:change\s+|set\s+|make\s+(?:the\s+)?)?(?:total\s+)?marks?\s*(?:to|=)?\s*(\d+)$/))) { state.maxMarks = m[1]; done = "Total marks changed to " + m[1]; }
   else if ((m = low.match(/^(?:change\s+|set\s+)?class\s*(?:to|=)?\s*(\d+|[ivx]+)$/))) {
     const n = /^\d+$/.test(m[1]) ? Number(m[1]) : null;
     if (n !== null && (n < 1 || n > 12)) { if(!quiet) alert("Class must be 1 to 12."); return ""; }
@@ -1364,7 +1366,7 @@ function saveToHistory() {
     const name = paperFileName();
     const snap = JSON.stringify(state);
     if (list[0]?.snap === snap) return;
-    list=list.filter(x=>x.name!==name); list.unshift({ name, when: new Date().toLocaleString("en-IN"), snap });
+    list=list.filter(x=>x.snap!==snap); list.unshift({ name, when: new Date().toLocaleString("en-IN"), snap });
     localStorage.setItem(key, JSON.stringify(list.slice(0, 5)));
     renderHistory();
   } catch {}
@@ -1374,8 +1376,8 @@ function renderHistory() {
   if (!host) return;
   let list = [];
   try { list = JSON.parse(localStorage.getItem("exam-papers-history") || "[]"); } catch {}
-  const seenNames = new Set();
-  const cleaned = list.filter(p => { if (seenNames.has(p.name)) return false; seenNames.add(p.name); return true; }).slice(0,5);
+  const seenSnaps = new Set();
+  const cleaned = list.filter(p => { const k=p.snap||p.name+p.when; if (seenSnaps.has(k)) return false; seenSnaps.add(k); return true; }).slice(0,5);
   if (cleaned.length !== list.length) { list = cleaned; try{localStorage.setItem("exam-papers-history", JSON.stringify(list));}catch{} }
   if (!list.length) {
     host.innerHTML = "<p class='hint'><b>📚 My papers</b> — your created papers will appear here. Generate or download a paper first.</p>";
