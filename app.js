@@ -145,7 +145,7 @@ function renderEditor() {
         mcq: "Choose the correct answer.", name: "Name the following.",
         truefalse: "Write True or False.", oneword: "Write one word answers.",
         short: "Answer in two or three sentences.", match: "Match the following." }[tp] || section.instruction;
-      if (tp && tp !== "match" && typeof regenerateSection === "function") regenerateSection(section, tp);
+      if (tp && typeof regenerateSection === "function") regenerateSection(section, tp);
       section.title = title.value;
       update();
     });
@@ -281,8 +281,16 @@ function renderPreview() {
     if (section.instruction &&
         !section.instruction.toLowerCase().includes(section.title.toLowerCase().slice(0, 12)))
       html += `<p class="instruction">${esc(section.instruction.replace(/\(\s*\d+\s*[*x]\s*\d+\s*=\s*\d+\s*\)/i, "").trim())}</p>`;
+    const matchQs = section.questions.filter(q=>q.type==="match" && q.text.trim());
+    if (matchQs.length) {
+      const rights = matchQs.map(q=>q.options||q.answer);
+      const shuffled = rights.map((_,j)=>rights[(j+1)%rights.length]);
+      html += `<table class="match-table" style="width:100%;border-collapse:collapse"><tr><th style="border:1px solid #000;text-align:left;padding:4px">A</th><th style="border:1px solid #000;text-align:left;padding:4px">B</th></tr>` +
+        matchQs.map((q,j)=>`<tr><td style="border:1px solid #000;padding:4px">${j+1}. ${esc(q.text)}</td><td style="border:1px solid #000;padding:4px">${String.fromCharCode(97+j)}) ${esc(shuffled[j])}</td></tr>`).join("") + `</table>`;
+      if (isKey) html += `<div><strong>Ans:</strong> ${matchQs.map((q,j)=>`${j+1}-${q.text}`).join(", ")}</div>`;
+    }
     html += `<ol class="questions">`;
-    section.questions.filter(q => q.text.trim()).forEach((q) => {
+    section.questions.filter(q => q.text.trim() && q.type !== "match").forEach((q) => {
       html += `<li>${esc(q.text)}`;
       if (q.image) html += `<div><img class="q-image" src="${q.image}" alt="Question image"></div>`;
       if (q.type === "mcq" && q.options.trim()) {
@@ -1167,12 +1175,14 @@ function regenerateSection(sec, typeName) {
       return { type: "mcq", marks: marksEach, text: item.s.replace(new RegExp("\\b" + key + "\\b"), "_____"), options: opts.join("\n"), answer: key, image: "" };
     }
     if (typeName === "name") return { type: "name", marks: marksEach, text: `Name any two examples of ${key.toLowerCase()} from the lesson.`, options: "", answer: item.s, image: "" };
-    if (typeName === "truefalse") return { type: "truefalse", marks: marksEach, text: item.s, options: "", answer: "True", image: "" };
+    if (typeName === "match") return { type: "match", marks: marksEach, text: key, options: item.s.replace(new RegExp("\\b"+key+"\\b"),"_____"), answer: key, image: "" };
+    if (typeName === "truefalse") { const other = allKeys[(i+2)%allKeys.length]||key; const isTrue = i%2===0;
+      return { type: "truefalse", marks: marksEach, text: (isTrue?item.s:item.s.replace(new RegExp("\\b"+key+"\\b"),other)) + " (   )", options: "", answer: isTrue?"True":"False", image: "" }; }
     if (typeName === "oneword") return { type: "oneword", marks: marksEach, text: `Write one word: ${item.s.replace(new RegExp("\\b" + key + "\\b"), "_____")}`, options: "", answer: key, image: "" };
     return { type: "short", marks: marksEach, text: `Write about ${key} from the lesson.`, options: "", answer: item.s, image: "" };
   });
   sec.title = { fill: "Fill in the blanks", mcq: "Choose the correct answer", name: "Name the following",
-    truefalse: "True or False", oneword: "One word answer", short: "Answer the following" }[typeName] || sec.title;
+    truefalse: "True or False", oneword: "One word answer", match: "Match the following", short: "Answer the following" }[typeName] || sec.title;
   return true;
 }
 
