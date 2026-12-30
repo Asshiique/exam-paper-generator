@@ -391,7 +391,7 @@ function setView(next) {
 $("#tab-paper").addEventListener("click", () => setView("paper"));
 $("#tab-key").addEventListener("click", () => setView("key"));
 
-$("#btn-print-paper").addEventListener("click", () => { setView("paper"); window.print(); });
+$("#btn-print-paper").addEventListener("click", () => { setView("paper"); document.title="Question Paper"; setTimeout(()=>window.print(),50); });
 $("#btn-print-key").addEventListener("click", () => { setView("key"); window.print(); });
 
 $("#btn-export").addEventListener("click", () => {
