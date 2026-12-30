@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Paper Generator — free question papers for teachers</title>
+<meta name="description" content="A free, open-source tool for school teachers to create printable exam question papers with answer keys. No sign-up, works offline.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app-header">
+  <div>
+    <h1>📝 Exam Paper Generator</h1>
+    <p>Make a printable question paper with an answer key — free, no sign-up, works offline.</p>
+  </div>
+  <div class="header-actions">
+    <button id="btn-sample" type="button">Load sample paper</button>
+    <button id="btn-clear" type="button" class="danger-outline">Clear all</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- ============ EDITOR ============ -->
+  <section class="editor" aria-label="Paper editor">
+    <div class="card">
+      <h2>1. Paper details</h2>
+      <label>School name
+        <input id="f-school" type="text" placeholder="e.g. Emerald International School">
+      </label>
+      <label>Examination name
+        <input id="f-exam" type="text" placeholder="e.g. Second Term Examination">
+      </label>
+      <div class="row">
+        <label>Class
+          <input id="f-class" type="text" placeholder="e.g. VII">
+        </label>
+        <label>Subject
+          <input id="f-subject" type="text" placeholder="e.g. Information Technology">
+        </label>
+      </div>
+      <div class="row">
+        <label>Time allowed
+          <input id="f-time" type="text" placeholder="e.g. 1 hour">
+        </label>
+        <label>Maximum marks
+          <input id="f-marks" type="number" min="1" placeholder="e.g. 20">
+        </label>
+      </div>
+      <p id="marks-check" class="marks-check" role="status"></p>
+    </div>
+
+    <div class="card">
+      <h2>2. Sections &amp; questions</h2>
+      <p class="hint">Add a section (for example “Choose the correct answer”), then add questions to it.
+      Marks are totalled automatically and checked against the maximum marks.</p>
+      <div id="sections-editor"></div>
+      <button id="btn-add-section" type="button" class="primary">+ Add section</button>
+    </div>
+
+    <div class="card">
+      <h2>3. Print &amp; save</h2>
+      <div class="row wrap">
+        <button id="btn-print-paper" type="button" class="primary">🖨️ Print question paper</button>
+        <button id="btn-print-key" type="button">🔑 Print answer key</button>
+      </div>
+      <div class="row wrap">
+        <button id="btn-export" type="button">⬇ Export (JSON)</button>
+        <label class="file-btn">⬆ Import (JSON)
+          <input id="file-import" type="file" accept="application/json" hidden>
+        </label>
+      </div>
+      <p class="hint">Your paper is auto-saved in this browser. Export a JSON file to keep a backup
+      or share the paper with another teacher. Use “Save as PDF” in the print dialog to get a PDF.</p>
+    </div>
+  </section>
+
+  <!-- ============ PREVIEW ============ -->
+  <section class="preview-wrap" aria-label="Paper preview">
+    <div class="preview-tabs" role="tablist">
+      <button id="tab-paper" type="button" class="tab active">Question paper</button>
+      <button id="tab-key" type="button" class="tab">Answer key</button>
+    </div>
+    <div id="preview" class="paper"></div>
+  </section>
+</main>
+
+<footer class="app-footer">
+  <p>Free and open source (MIT). Built by a teacher, for teachers.
+  <a href="https://github.com/Asshiique/exam-paper-generator" target="_blank" rel="noopener">View on GitHub</a></p>
+</footer>
+
+<template id="tpl-section">
+  <fieldset class="section-editor">
+    <legend></legend>
+    <label>Section title
+      <input class="s-title" type="text" placeholder="e.g. Choose the correct answer">
+    </label>
+    <label>Instruction for students
+      <input class="s-instruction" type="text" placeholder="e.g. Choose the correct answer.">
+    </label>
+    <div class="questions-editor"></div>
+    <div class="row wrap">
+      <button type="button" class="btn-add-question">+ Add question</button>
+      <button type="button" class="btn-remove-section danger-outline">Remove section</button>
+    </div>
+  </fieldset>
+</template>
+
+<template id="tpl-question">
+  <div class="question-editor">
+    <div class="row">
+      <label>Type
+        <select class="q-type">
+          <option value="mcq">Multiple choice</option>
+          <option value="fill">Fill in the blank</option>
+          <option value="short">Short answer</option>
+          <option value="long">Long answer / writing</option>
+          <option value="code">Write the code</option>
+        </select>
+      </label>
+      <label class="marks-label">Marks
+        <input class="q-marks" type="number" min="0" step="0.5" value="1">
+      </label>
+      <button type="button" class="btn-remove-question danger-outline" title="Remove question">✕</button>
+    </div>
+    <label>Question
+      <textarea class="q-text" rows="2" placeholder="Type the question. Use _____ for a blank."></textarea>
+    </label>
+    <label class="q-options-wrap">Options (one per line)
+      <textarea class="q-options" rows="3" placeholder="Option A&#10;Option B&#10;Option C"></textarea>
+    </label>
+    <label>Answer (for the answer key)
+      <textarea class="q-answer" rows="2" placeholder="Correct answer / marking points"></textarea>
+    </label>
+  </div>
+</template>
+
+<script src="app.js"></script>
+</body>
+</html>
