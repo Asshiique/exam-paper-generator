@@ -229,3 +229,8 @@ label { font-size: 1rem; }
 
 .btn-feedback{display:block;text-align:center;background:#25d366;color:#fff;font-weight:700;
   padding:1rem;border-radius:12px;text-decoration:none;margin-top:.8rem;font-size:1.05rem}
+
+.quick-menu{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.8rem 0 1.1rem}
+.quick-menu a{display:block;text-align:center;padding:.9rem .5rem;border:2px solid var(--accent,#1d6f5c);
+  border-radius:12px;text-decoration:none;font-weight:700;color:var(--accent,#1d6f5c);background:#fff}
+.quick-menu a.highlight{background:var(--accent,#1d6f5c);color:#fff}
