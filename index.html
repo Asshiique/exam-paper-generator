@@ -132,7 +132,8 @@
     <div class="card">
       <h2>Step 2 — Check school details</h2>
       <label>School name
-        <input id="f-school" type="text" placeholder="e.g. ABC School">
+        <input id="f-school" type="text" list="school-options" placeholder="Select or type school name">
+        <datalist id="school-options"></datalist>
       </label>
       <label>Exam name (example: Second Term)
         <input id="f-exam" type="text" list="exam-options" placeholder="Select or type exam name">
@@ -392,7 +393,7 @@
   </div>
 </template>
 
-<script src="app.js?v=46"></script>
+<script src="app.js?v=47"></script>
 <script data-goatcounter="https://ashiique-teacher-tools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <a href="#" class="back-top">⬆ Top</a>
 </body>

@@ -1258,3 +1258,24 @@ function renderHistory() {
 ["pv-pdf","pv-word","btn-print-paper","btn-word","btn-generate","btn-kg","btn-maths","btn-fix-paper"].forEach(id =>
   document.getElementById(id)?.addEventListener("click", () => setTimeout(saveToHistory, 800)));
 renderHistory();
+
+// Saved school names on this device
+function renderSchoolOptions() {
+  const dl = $("#school-options");
+  if (!dl) return;
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem("saved-schools") || "[]"); } catch {}
+  dl.innerHTML = list.map(n => `<option value="${esc(n)}"></option>`).join("");
+}
+$("#f-school")?.addEventListener("change", (e) => {
+  const name = e.target.value.trim();
+  if (!name) return;
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem("saved-schools") || "[]"); } catch {}
+  if (!list.includes(name)) {
+    list.unshift(name);
+    localStorage.setItem("saved-schools", JSON.stringify(list.slice(0, 20)));
+  }
+  renderSchoolOptions();
+});
+renderSchoolOptions();
