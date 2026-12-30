@@ -1,3 +1,4 @@
+let lessonQueue = [];
 "use strict";
 /*
  * Exam Paper Generator
@@ -850,7 +851,8 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
   return sections;
 }
 
-$("#btn-generate")?.addEventListener("click", () => {
+$("#btn-generate")?.addEventListener("click", async () => {
+  if (lessonQueue.some(f => !f._read)) await readQueuedFiles();
   const text = $("#lesson-box").value;
   if (text.trim().split(/\s+/).length < 40) {
     alert("Please paste a longer lesson (at least a few paragraphs) so I can make good questions.");
@@ -898,7 +900,7 @@ async function ocrImage(file, status, n, total) {
   return data.text;
 }
 
-let lessonQueue = [];
+lessonQueue = lessonQueue || [];
 function renderLessonQueue() {
   const host = $("#lesson-file-list");
   const readBtn = $("#btn-read-files");
@@ -925,11 +927,10 @@ $("#lesson-file")?.addEventListener("change", (event) => {
   event.target.value = "";
   renderLessonQueue();
   $("#lesson-status").textContent =
-    `${lessonQueue.length} file(s) selected. Reading automatically...`;
-  $("#btn-read-files")?.click();
+    `${lessonQueue.length} file(s) uploaded. Now tap "Make questions from my lesson".`;
 });
 
-$("#btn-read-files")?.addEventListener("click", async () => {
+async function readQueuedFiles() {
   const files = lessonQueue.filter(f => !f._read);
   if (!files.length) return;
   const status = $("#lesson-status");
@@ -957,11 +958,11 @@ $("#btn-read-files")?.addEventListener("click", async () => {
     files.forEach(f => f._read = true);
     renderLessonQueue();
     status.textContent = "✅ Lesson read and saved in your personal place. Add more files if needed, then tap the green button below to make questions.";
-    $("#btn-generate").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (err) {
     status.textContent = "Sorry, I could not read that file. Remove it and try again, or use clearer photos.";
   }
-});
+}
+$("#btn-read-files")?.addEventListener("click", readQueuedFiles);
 
 // ---------- Kindergarten / LKG / UKG paper ----------
 function kgPaper(cls) {
