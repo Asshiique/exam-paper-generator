@@ -852,7 +852,11 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
 }
 
 $("#btn-generate")?.addEventListener("click", async () => {
-  if (lessonQueue.some(f => !f._read)) await readQueuedFiles();
+  if (lessonQueue.some(f => !f._read)) {
+    $("#lesson-box").value = "";
+    try { localStorage.removeItem("saved-lesson"); localStorage.removeItem("saved-lesson-files"); } catch {}
+    await readQueuedFiles();
+  }
   const text = $("#lesson-box").value;
   if (text.trim().split(/\s+/).length < 40) {
     alert("Please paste a longer lesson (at least a few paragraphs) so I can make good questions.");
@@ -904,13 +908,13 @@ lessonQueue = lessonQueue || [];
 function renderLessonQueue() {
   const host = $("#lesson-file-list");
   const readBtn = $("#btn-read-files");
-  if (!lessonQueue.length) { host.innerHTML = ""; readBtn.hidden = true; return; }
+  if (!lessonQueue.length) { host.innerHTML = ""; if (readBtn) readBtn.hidden = true; return; }
   host.innerHTML = "<p class='hint'><b>Selected files:</b> tap ✕ to remove a file.</p>" +
     lessonQueue.map((f, idx) =>
       `<div class="file-row"><span>📄 ${esc(f.name)}</span>
        <button type="button" class="danger-outline" data-remove="${idx}">✕ Remove</button></div>`).join("") +
     `<button type="button" class="danger-outline" id="btn-clear-files">Remove all files</button>`;
-  readBtn.hidden = false;
+  if (readBtn) readBtn.hidden = false;
   host.querySelectorAll("[data-remove]").forEach(btn =>
     btn.addEventListener("click", () => {
       lessonQueue.splice(Number(btn.dataset.remove), 1);
@@ -962,7 +966,7 @@ async function readQueuedFiles() {
     status.textContent = "Sorry, I could not read that file. Remove it and try again, or use clearer photos.";
   }
 }
-$("#btn-read-files")?.addEventListener("click", readQueuedFiles);
+
 
 // ---------- Kindergarten / LKG / UKG paper ----------
 function kgPaper(cls) {
@@ -1313,7 +1317,7 @@ document.querySelectorAll(".hero-card").forEach(card =>
 document.body.classList.add("start-screen");
 
 // Hide manual read button (auto-read) and apply mode from URL hash
-const rb = $("#btn-read-files"); if (rb) rb.style.display = "none";
+
 if (location.hash.startsWith("#sec-")) {
   document.body.classList.remove("start-screen");
   showOnlyMode(location.hash.slice(1));
