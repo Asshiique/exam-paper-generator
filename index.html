@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1d6f5c">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=26">
 </head>
 <body>
 <header class="app-header">
@@ -24,20 +24,20 @@
 </header>
 
 <nav class="hero-menu" aria-label="Choose what to do">
-  <a href="#sec-generate" class="hero-card highlight">
-    <span class="hero-icon">✨</span>
-    <strong>Generate question paper</strong>
-    <small>From lesson text or textbook PDFs/photos</small>
+  <a href="#sec-paste" class="hero-card">
+    <span class="hero-icon">📋</span>
+    <strong>Paste questions</strong>
+    <small>Copy from WhatsApp or Word and paste</small>
   </a>
   <a href="#sec-fix" class="hero-card">
     <span class="hero-icon">🧹</span>
     <strong>Fix alignment</strong>
     <small>Upload ready Word/PDF paper, we make it neat</small>
   </a>
-  <a href="#sec-paste" class="hero-card">
-    <span class="hero-icon">📋</span>
-    <strong>Paste questions</strong>
-    <small>Copy from WhatsApp or Word and paste</small>
+  <a href="#sec-generate" class="hero-card highlight">
+    <span class="hero-icon">✨</span>
+    <strong>Generate question paper</strong>
+    <small>From lesson text or textbook PDFs/photos</small>
   </a>
   <a href="#sec-kg" class="hero-card">
     <span class="hero-icon">🌈</span>
@@ -56,7 +56,7 @@
       Then tap the green button. We will make it neat for you — correct alignment,
       sections and marks. <span lang="ml">ബാക്കി ഞങ്ങൾ ശരിയാക്കാം.</span></p>
       <label>Your questions
-        <textarea id="paste-box" rows="8" placeholder="A. CHOOSE THE CORRECT ANSWER (5 marks)&#10;1. Which tag creates a table row?&#10;(a) &lt;TD&gt; (b) &lt;TH&gt; (c) &lt;TR&gt;&#10;Ans: (c) &lt;TR&gt;"></textarea>
+        <textarea id="paste-box" rows="8" placeholder="A. CHOOSE THE CORRECT ANSWER (5 marks)&#10;1. Which animal is called the king of the jungle?&#10;(a) Tiger (b) Lion (c) Elephant&#10;Ans: (b) Lion"></textarea>
       </label>
       <div class="row wrap">
         <button id="btn-fix-paper" type="button" class="primary">✨ Make my paper neat</button>
@@ -262,7 +262,7 @@
   </div>
 </template>
 
-<script src="app.js?v=25"></script>
+<script src="app.js?v=26"></script>
 <script data-goatcounter="https://ashiique-teacher-tools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <a href="#" class="back-top">⬆ Top</a>
 </body>

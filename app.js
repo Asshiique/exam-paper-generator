@@ -937,3 +937,9 @@ $("#btn-kg")?.addEventListener("click", () => {
   scrollToEl("#preview-wrap");
   alert(`${cls} paper is ready with name lines and big letters. Check it, add pictures if you like, then download in Step 4.`);
 });
+
+$("#gen-marks")?.addEventListener("change", (e) => {
+  state.maxMarks = Number(e.target.value) || 20;
+  const f = $("#f-marks"); if (f) f.value = state.maxMarks;
+  update();
+});

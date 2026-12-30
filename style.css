@@ -262,3 +262,8 @@ input[type="file"]{padding:1rem;background:#eef6f2;border:2px dashed var(--accen
   box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .check-label input{width:32px;height:32px}
 @media print{.back-top{display:none}}
+
+.sample-banner{background:#fff3cd;border:2px dashed #e0a800;color:#7a5b00;font-weight:700;
+  text-align:center;padding:.6rem;border-radius:8px}
+.back-top{bottom:5.2rem;right:.7rem;opacity:.92}
+@media print{.sample-banner{display:none}}
