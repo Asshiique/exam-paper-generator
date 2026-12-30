@@ -178,7 +178,7 @@ function renderEditor() {
         }
         update();
       });
-      marks.addEventListener("input", () => { q.marks = Number(marks.value) || 0; update(false); });
+      marks.addEventListener("input", () => { q.marks = Math.min(10, Math.max(0, Number(marks.value) || 0)); update(false); });
       text.addEventListener("input", () => { q.text = text.value; update(false); });
       options.addEventListener("input", () => { q.options = options.value; update(false); });
       answer.addEventListener("input", () => { q.answer = answer.value; update(false); });
@@ -1171,7 +1171,7 @@ function regenerateSection(sec, typeName) {
     const key = item.keys[0];
     if (typeName === "fill") return { type: "fill", marks: marksEach, text: item.s.replace(new RegExp("\\b" + key + "\\b"), "_____"), options: "", answer: key, image: "" };
     if (typeName === "mcq") {
-      const opts = [key, ...allKeys.filter(k => k !== key).slice(i, i + 2)];
+      const opts = [key, ...allKeys.filter(k => k !== key).slice(i, i + 3)]; while(opts.length<4) opts.push("None of these");
       return { type: "mcq", marks: marksEach, text: item.s.replace(new RegExp("\\b" + key + "\\b"), "_____"), options: opts.join("\n"), answer: key, image: "" };
     }
     if (typeName === "name") return { type: "name", marks: marksEach, text: `Name any two examples of ${key.toLowerCase()} from the lesson.`, options: "", answer: item.s, image: "" };
@@ -1471,4 +1471,8 @@ document.addEventListener("click", (e) => {
     sec.questions[qi] = tmp.questions[0]; update();
     document.querySelectorAll("#sections-editor fieldset")[si]?.classList.add("show-questions");
   } else alert("Upload/paste lesson first to swap question.");
+});
+
+document.querySelector("#gen-wordbank")?.addEventListener("change", e=>{
+  alert(e.target.checked ? "Word bank will appear when you click Make questions." : "Word bank off.");
 });
