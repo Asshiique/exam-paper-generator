@@ -537,6 +537,9 @@ function parsePastedPaper(raw) {
     if ((m = line.match(/^\d+\s*[).]\s*(.+)$/))) {
       ensureSection();
       let text = m[1].trim();
+      const inlineAns = text.match(/\bAns(?:wer)?\s*[:\-]\s*(.+)$/i);
+      let inlineAnswer = "";
+      if (inlineAns) { inlineAnswer = inlineAns[1].trim(); text = text.slice(0, inlineAns.index).trim(); }
       let marks = section.perQuestionMarks || 1;
       const mm = text.match(/\((\d+(?:\.\d+)?)\s*marks?\)\s*$/i);
       if (mm) { marks = Number(mm[1]); text = text.replace(mm[0], "").trim(); }
@@ -548,7 +551,7 @@ function parsePastedPaper(raw) {
         const parts = splitOptions(text.slice(optIdx));
         if (parts) { options = parts.join("\n"); text = text.slice(0, optIdx).trim(); }
       }
-      question = { type: options ? "mcq" : "short", marks, text, options, answer: "" };
+      question = { type: options ? "mcq" : "short", marks, text, options, answer: inlineAnswer };
       section.questions.push(question);
       continue;
     }
