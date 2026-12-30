@@ -325,3 +325,6 @@ body.start-screen .hero-menu{max-width:900px;margin:1rem auto}
   .paper{font-size:13pt;line-height:1.4}
   .paper h3.section-title{margin-top:.7rem}
 }
+
+.paper .meta-right{text-align:left!important;min-width:130px}
+.paper .meta-right div{text-align:left}
