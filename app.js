@@ -1204,7 +1204,7 @@ function regenerateSection(sec, typeName) {
 function applyTellEdit(raw, quiet) {
   let t = String(raw || "").trim().replace(/^please\s+/i,"");
   const WORDNUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,twentyfive:25,thirty:30,forty:40,fifty:50};
-  t=t.replace(/\btwenty\s+five\b/gi,"25").replace(/\bthirty\s+five\b/gi,"35");
+  t=t.replace(/\btwenty[-\s]five\b/gi,"25").replace(/\bthirty\s+five\b/gi,"35");
   t=t.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty)\b(?=\s*(?:marks?\b|and\b|$))/gi,(w)=>WORDNUM[w.toLowerCase()]||w);
   if (!quiet && /\s+and\s+/i.test(t)) {
     const parts = t.split(/\s+and\s+/i).map(x=>x.trim()).filter(Boolean);
@@ -1225,7 +1225,7 @@ function applyTellEdit(raw, quiet) {
   else if ((m = t.match(/(?:change\s+)?school\s*(?:name\s*)?(?:to|=)?\s*(.+)/i))) { state.school = m[1].split(/\s+and\s+/i)[0].trim(); done = "School name changed"; }
   else if ((m = t.match(/(?:change\s+)?subject\s*(?:to|=)?\s*(.+)/i))) { state.subject = m[1].split(/\s+and\s+/i)[0].trim(); done = "Subject changed to " + state.subject; }
   else if ((m = t.match(/exam\s*(?:name\s*)?(?:to|=)?\s*(.+)/i))) { state.exam = m[1].trim(); done = "Exam changed to " + state.exam; }
-  else if ((m = low.match(/^(?:change\s+|set\s+|make\s+(?:the\s+)?)?(?:the\s+)?(?:total\s+)?marks?\s*(?:to|=)?\s*(\d+)$/))) { state.maxMarks = m[1]; done = "Total marks changed to " + m[1]; }
+  else if ((m = low.match(/^(?:change\s+|set\s+|make\s+)?(?:the\s+)?(?:total\s+)?marks?\s*(?:to|=)?\s*(\d+)$/))) { state.maxMarks = m[1]; done = "Total marks changed to " + m[1]; }
   else if ((m = low.match(/^(?:change\s+|set\s+)?class\s*(?:to|=)?\s*(\d+|[ivx]+)$/))) {
     const n = /^\d+$/.test(m[1]) ? Number(m[1]) : null;
     if (n !== null && (n < 1 || n > 12)) { if(!quiet) alert("Class must be 1 to 12."); return ""; }
