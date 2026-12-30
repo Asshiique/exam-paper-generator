@@ -1151,7 +1151,8 @@ function regenerateSection(sec, typeName) {
   const usable = sentences.map(x => ({ s: x, keys: keywordsOf(x) })).filter(x => x.keys.length);
   if (usable.length < 2) return false;
   const count = Math.max(1, sec.questions.length);
-  const marksEach = sec.questions[0]?.marks || 1;
+  const sectionTotal = sec.questions.reduce((t,q)=>t+(Number(q.marks)||0),0) || count;
+  const marksEach = Math.max(0.5, Math.floor((sectionTotal/count)*2)/2);
   const allKeys = [...new Set(usable.flatMap(x => x.keys))];
   const seen = new Set();
   const distinct = usable.filter(x => { const k = x.keys[0].toLowerCase();
