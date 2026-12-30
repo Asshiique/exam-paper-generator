@@ -796,8 +796,14 @@ $("#btn-generate")?.addEventListener("click", () => {
       !confirm("Make new paper from lesson? Old paper will be removed. Tap OK to continue.\n\nപാഠത്തിൽ നിന്ന് പുതിയ പേപ്പർ ഉണ്ടാക്കട്ടെ? OK അമർത്തുക.")) return;
   state = { ...state, maxMarks: total, sections };
   update();
-  scrollToEl("#preview-wrap");
-  alert("Your paper is ready. Please check the questions in Step 3, correct anything, then download in Step 4.");
+  if (!state.school.trim() || !state.className.trim() || !state.subject.trim()) {
+    alert("Questions ready! Now fill school name, class and subject in Step 2. They will appear at the top of the paper.\n\nചോദ്യങ്ങൾ തയ്യാർ! സ്കൂൾ പേര്, ക്ലാസ്, വിഷയം Step 2-ൽ എഴുതുക.");
+    scrollToEl("#f-school");
+    $("#f-school")?.focus();
+  } else {
+    alert("Your paper is ready with your school details. Check questions in Step 3, then download in Step 4.");
+    scrollToEl("#preview-wrap");
+  }
 });
 
 // ---------- Upload textbook: Word/PDF/photos -> lesson text ----------
