@@ -676,3 +676,99 @@ $("#btn-fix-paper")?.addEventListener("click", () => {
   update();
   scrollToEl("#preview-wrap");
 });
+
+// ---------- Make questions from lesson text ----------
+const STOPWORDS = new Set(("the a an and or but if then else of at by for with about into through after over between out against during without before under around among is are was were be been being have has had do does did will would shall should can could may might must i you he she it we they this that these those as to in on from not no yes very also than too so such only own same don should now").split(" "));
+
+function lessonSentences(text) {
+  return text.replace(/\s+/g, " ").match(/[^.!?]+[.!?]+/g)?.map(x => x.trim())
+    .filter(x => { const w = x.split(" ").length; return w >= 5 && w <= 28; }) || [];
+}
+function keywordsOf(sentence) {
+  const words = sentence.replace(/[.,!?;:"'()]/g, "").split(/\s+/);
+  return words.filter((w, idx) =>
+    /^\d/.test(w) ||
+    (idx > 0 && /^[A-Z][a-z]+$/.test(w)) ||
+    (w.length >= 7 && !STOPWORDS.has(w.toLowerCase())));
+}
+function generateFromLesson(text, totalMarks) {
+  const sentences = lessonSentences(text);
+  const usable = sentences.map(s => ({ s, keys: keywordsOf(s) })).filter(x => x.keys.length);
+  if (usable.length < 4) return null;
+  const allKeys = [...new Set(usable.flatMap(x => x.keys))];
+  const pick = (arr, seed) => arr[Math.abs(seed) % arr.length];
+  const distractors = (key, seed) => {
+    const pool = allKeys.filter(k => k.toLowerCase() !== key.toLowerCase());
+    const out = [];
+    for (let i = 0; out.length < 2 && i < pool.length * 2; i++) {
+      const c = pick(pool, seed + i * 7);
+      if (!out.includes(c)) out.push(c);
+    }
+    return out;
+  };
+  const nMcq = Math.round(totalMarks * 0.25);
+  const nFill = Math.round(totalMarks * 0.25);
+  const nTf = Math.round(totalMarks * 0.25);
+  const shortMarks = totalMarks - nMcq - nFill - nTf;
+  const nShort = Math.max(1, Math.floor(shortMarks / 2));
+  let idx = 0;
+  const next = () => usable[(idx++) % usable.length];
+  const blank = (item) => {
+    const key = item.keys[0];
+    return { key, text: item.s.replace(new RegExp("\\b" + key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b"), "_____") };
+  };
+  const mcq = [], fill = [], tf = [], short = [];
+  for (let i = 0; i < nMcq; i++) {
+    const { key, text: q } = blank(next());
+    const opts = [key, ...distractors(key, i * 13 + 3)];
+    const order = [opts[i % 3], opts[(i + 1) % 3], opts[(i + 2) % 3]];
+    const letter = "abc"[order.indexOf(key)];
+    mcq.push({ type: "mcq", marks: 1, text: q, options: order.join("\n"), answer: `(${letter}) ${key}`, image: "" });
+  }
+  for (let i = 0; i < nFill; i++) {
+    const { key, text: q } = blank(next());
+    fill.push({ type: "fill", marks: 1, text: q, options: "", answer: key, image: "" });
+  }
+  for (let i = 0; i < nTf; i++) {
+    const item = next();
+    if (i % 2 === 0) {
+      tf.push({ type: "fill", marks: 1, text: `True or False: ${item.s}`, options: "", answer: "True", image: "" });
+    } else {
+      const key = item.keys[0];
+      const wrong = distractors(key, i * 11 + 5)[0] || "something else";
+      tf.push({ type: "fill", marks: 1, text: `True or False: ${item.s.replace(key, wrong)}`, options: "", answer: `False (correct: ${key})`, image: "" });
+    }
+  }
+  for (let i = 0; i < nShort; i++) {
+    const item = next();
+    short.push({ type: "short", marks: 2, text: `Write in your own words: ${item.s.replace(/[.!?]$/, "")} — explain.`, options: "", answer: item.s, image: "" });
+  }
+  if (short.length) short[short.length - 1].marks += shortMarks - nShort * 2;
+  const sections = [
+    { title: "Choose the correct answer", instruction: "Choose the correct answer.", questions: mcq },
+    { title: "Fill in the blanks", instruction: "Fill in the blanks with suitable words.", questions: fill },
+    { title: "True or False", instruction: "Write True or False.", questions: tf },
+    { title: "Answer the following", instruction: "Answer in two or three sentences.", questions: short }
+  ].filter(s => s.questions.length);
+  return sections;
+}
+
+$("#btn-generate")?.addEventListener("click", () => {
+  const text = $("#lesson-box").value;
+  if (text.trim().split(/\s+/).length < 40) {
+    alert("Please paste a longer lesson (at least a few paragraphs) so I can make good questions.");
+    return;
+  }
+  const total = Number($("#gen-marks").value) || 20;
+  const sections = generateFromLesson(text, total);
+  if (!sections) {
+    alert("Sorry, I could not make questions from this text. Paste the full lesson and try again.");
+    return;
+  }
+  if (state.sections.some(s => s.questions.some(q => q.text.trim())) &&
+      !confirm("Make a new paper from your lesson? The old paper will be removed.")) return;
+  state = { ...state, maxMarks: total, sections };
+  update();
+  scrollToEl("#preview-wrap");
+  alert("Your paper is ready. Please check the questions in Step 3, correct anything, then download in Step 4.");
+});

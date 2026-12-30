@@ -43,6 +43,22 @@
       <label>Choose Word / PDF file
         <input id="word-file" type="file" accept=".docx,.pdf,.txt">
       </label>
+      <hr>
+      <p class="hint"><b>No questions ready?</b> Paste your lesson/chapter text
+      below. We will make questions and answers from your lesson automatically.
+      <span lang="ml">പാഠം പേസ്റ്റ് ചെയ്യൂ, ചോദ്യങ്ങൾ ഞങ്ങൾ ഉണ്ടാക്കാം.</span></p>
+      <label>Your lesson text
+        <textarea id="lesson-box" rows="6" placeholder="Paste the chapter or lesson here..."></textarea>
+      </label>
+      <label>Total marks
+        <select id="gen-marks">
+          <option value="10">10 marks</option>
+          <option value="20" selected>20 marks</option>
+          <option value="40">40 marks</option>
+        </select>
+      </label>
+      <button id="btn-generate" type="button" class="primary big-btn">
+        ✨ Make questions from my lesson</button>
     </div>
 
     <div class="card">
