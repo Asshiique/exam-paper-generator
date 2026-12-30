@@ -276,7 +276,7 @@ function renderPreview() {
   }
 
   state.sections.filter(sec => sec.questions.some(q => q.text.trim())).forEach((section, si) => {
-    html += `<h3 class="section-title"><span>${LETTERS[si] || si + 1}. ${esc(section.title)}</span>
+    html += `<h3 class="section-title"><span>${LETTERS[si] || si + 1}. ${esc(/^\d+$/.test(section.title.trim())?"Answer the following":section.title)}</span>
              <span>(${sectionMarks(section)} marks)</span></h3>`;
     if (section.instruction &&
         !section.instruction.toLowerCase().includes(section.title.toLowerCase().slice(0, 12)))
