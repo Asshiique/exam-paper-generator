@@ -316,3 +316,12 @@ input[type="file"]{padding:1rem;background:#eef6f2;border:2px dashed var(--accen
 
 body.start-screen .layout,body.start-screen .app-footer,body.start-screen .mobile-bar{display:none!important}
 body.start-screen .hero-menu{max-width:900px;margin:1rem auto}
+
+.paper .meta{border-bottom:2px solid #111;padding-bottom:.45rem;margin-bottom:.6rem}
+.paper .name-lines{border-bottom:2px solid #111;padding-bottom:.45rem;margin-bottom:.6rem}
+.paper .question,.paper li{break-inside:avoid;page-break-inside:avoid}
+.paper h3.section-title{break-after:avoid;page-break-after:avoid}
+@media print{
+  .paper{font-size:13pt;line-height:1.4}
+  .paper h3.section-title{margin-top:.7rem}
+}
