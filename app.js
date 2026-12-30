@@ -168,6 +168,11 @@ function renderEditor() {
       type.addEventListener("change", () => {
         q.type = type.value;
         optionsWrap.style.display = q.type === "mcq" ? "" : "none";
+        // Regenerate this question in new type from lesson
+        const tmp = { title: section.title, questions: [q] };
+        if (typeof regenerateSection === "function" && regenerateSection(tmp, q.type)) {
+          Object.assign(q, tmp.questions[0]);
+        }
         update();
       });
       marks.addEventListener("input", () => { q.marks = Number(marks.value) || 0; update(false); });
