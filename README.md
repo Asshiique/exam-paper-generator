@@ -37,6 +37,9 @@ marks, lettered sections) and checks the marks for you.
   share it with another teacher
 - **Sample paper included** — a real Grade 7 Information Technology paper
   (20 marks) loads by default so you can see how it works
+- **Made for phones** — most teachers only have a mobile. Big touch targets,
+  a bottom Edit / Preview / Print / Share bar, one-tap WhatsApp sharing, and
+  installable to the home screen (PWA) with offline support
 - **No sign-up, no server, no tracking** — everything runs in your browser
   and works offline after the first load
 
@@ -74,6 +77,7 @@ with zero dependencies and loads instantly.
 | `index.html` | Page structure and editor templates |
 | `style.css` | Screen layout and print stylesheet |
 | `app.js` | State, rendering, marks checking, import/export |
+| `manifest.json`, `sw.js`, `icon.svg` | Installable PWA + offline cache |
 
 ## Roadmap
 

@@ -1,0 +1,13 @@
+{
+  "name": "Exam Paper Generator",
+  "short_name": "Exam Papers",
+  "description": "Free question paper generator with answer keys for school teachers.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#eef1f4",
+  "theme_color": "#1d6f5c",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

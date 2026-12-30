@@ -346,3 +346,29 @@ $("#file-import").addEventListener("change", async (e) => {
 load();
 if (!state.sections.length && !state.school) state = samplePaper();
 update();
+
+/* ---------------- Mobile quick actions + PWA ---------------- */
+const scrollToEl = (sel) => document.querySelector(sel)?.scrollIntoView({ behavior: "smooth", block: "start" });
+$("#mb-edit")?.addEventListener("click", () => scrollToEl("#editor"));
+$("#mb-preview")?.addEventListener("click", () => { setView("paper"); scrollToEl("#preview-wrap"); });
+$("#mb-print")?.addEventListener("click", () => { setView("paper"); window.print(); });
+$("#mb-share")?.addEventListener("click", async () => {
+  const shareData = {
+    title: "Exam Paper Generator",
+    text: "Free tool for teachers to create exam question papers with answer keys. No sign-up needed.",
+    url: "https://asshiique.github.io/exam-paper-generator/"
+  };
+  try {
+    if (navigator.share) await navigator.share(shareData);
+    else {
+      await navigator.clipboard.writeText(shareData.url);
+      alert("Link copied — paste it into WhatsApp to share with teachers.");
+    }
+  } catch (e) { /* user cancelled share sheet */ }
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => { /* offline support is optional */ });
+  });
+}
