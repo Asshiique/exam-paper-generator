@@ -798,9 +798,10 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
   const allKeys = [...new Set(usable.flatMap(x => x.keys))];
   const pick = (arr, seed) => arr[Math.abs(seed) % arr.length];
   const distractors = (key, seed) => {
-    const pool = allKeys.filter(k => k.toLowerCase() !== key.toLowerCase());
+    const cap = /^[A-Z]/.test(key);
+    const pool = allKeys.filter(k => k.toLowerCase() !== key.toLowerCase() && /^[A-Z]/.test(k) === cap);
     const out = [];
-    for (let i = 0; out.length < 2 && i < pool.length * 2; i++) {
+    for (let i = 0; out.length < 3 && i < pool.length * 2; i++) {
       const c = pick(pool, seed + i * 7);
       if (!out.includes(c)) out.push(c);
     }
@@ -1164,7 +1165,7 @@ function regenerateSection(sec, typeName) {
       const opts = [key, ...allKeys.filter(k => k !== key).slice(i, i + 2)];
       return { type: "mcq", marks: marksEach, text: item.s.replace(new RegExp("\\b" + key + "\\b"), "_____"), options: opts.join("\n"), answer: key, image: "" };
     }
-    if (typeName === "name") return { type: "name", marks: marksEach, text: `Name any two things related to "${key}" from the lesson.`, options: "", answer: item.s, image: "" };
+    if (typeName === "name") return { type: "name", marks: marksEach, text: `Name any two examples of ${key.toLowerCase()} from the lesson.`, options: "", answer: item.s, image: "" };
     if (typeName === "truefalse") return { type: "truefalse", marks: marksEach, text: item.s, options: "", answer: "True", image: "" };
     if (typeName === "oneword") return { type: "oneword", marks: marksEach, text: `Write one word: ${item.s.replace(new RegExp("\\b" + key + "\\b"), "_____")}`, options: "", answer: key, image: "" };
     return { type: "short", marks: marksEach, text: `Write about ${key} from the lesson.`, options: "", answer: item.s, image: "" };
