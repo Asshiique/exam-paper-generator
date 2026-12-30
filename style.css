@@ -274,3 +274,6 @@ input[type="file"]{padding:1rem;background:#eef6f2;border:2px dashed var(--accen
 .paper h3.section-title{font-size:calc(var(--paper-text) + 1pt)}
 @media(max-width:700px){.paper{font-size:calc(var(--paper-text) - 1pt)}
   .paper h1,.paper h2{font-size:calc(var(--paper-heading) - 1pt)}}
+
+:root{--paper-font:"Times New Roman",Times,serif}
+.paper{font-family:var(--paper-font)}

@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1d6f5c">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=27">
+<link rel="stylesheet" href="style.css?v=28">
 </head>
 <body>
 <header class="app-header">
@@ -166,7 +166,16 @@
           </select>
         </label>
       </div>
-      <p class="hint">Choose your school's font sizes. Example: text 14, heading 16.</p>
+      <label>Font (അക്ഷര രീതി)
+        <select id="f-font">
+          <option value="times" selected>Times New Roman — normal exam paper</option>
+          <option value="malayalam">Malayalam font — മലയാളം ചോദ്യങ്ങൾക്ക്</option>
+          <option value="arial">Arial — simple, clear</option>
+          <option value="georgia">Georgia — soft, readable</option>
+        </select>
+      </label>
+      <p class="hint">Choose your school's font and sizes. Example: text 14, heading 16.
+      Malayalam teachers: choose Malayalam font for correct Malayalam letters.</p>
       <label class="check-label">
         <input id="f-answer-in-paper" type="checkbox">
         Students write answers in this paper (Class 1–2)
@@ -285,7 +294,7 @@
   </div>
 </template>
 
-<script src="app.js?v=27"></script>
+<script src="app.js?v=28"></script>
 <script data-goatcounter="https://ashiique-teacher-tools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <a href="#" class="back-top">⬆ Top</a>
 </body>

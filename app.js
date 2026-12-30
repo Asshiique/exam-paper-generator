@@ -13,7 +13,7 @@ let view = "paper"; // "paper" | "key"
 
 function blankPaper() {
   return {
-    school: "", exam: "", className: "", subject: "", time: "", maxMarks: "", answerInPaper: false, textSize: 14, headingSize: 16,
+    school: "", exam: "", className: "", subject: "", time: "", maxMarks: "", answerInPaper: false, textSize: 14, headingSize: 16, font: "times",
     sections: []
   };
 }
@@ -108,6 +108,14 @@ function renderEditor() {
   const hs = $("#f-heading-size"); if (hs) hs.value = String(state.headingSize || 16);
   document.documentElement.style.setProperty("--paper-text", (state.textSize || 14) + "pt");
   document.documentElement.style.setProperty("--paper-heading", (state.headingSize || 16) + "pt");
+  const ff = $("#f-font"); if (ff) ff.value = state.font || "times";
+  const fonts = {
+    times: '"Times New Roman", Times, serif',
+    malayalam: '"Noto Sans Malayalam", "Malayalam Sangam MN", "Kartika", sans-serif',
+    arial: 'Arial, Helvetica, sans-serif',
+    georgia: 'Georgia, "Times New Roman", serif'
+  };
+  document.documentElement.style.setProperty("--paper-font", fonts[state.font] || fonts.times);
 
   const host = $("#sections-editor");
   host.innerHTML = "";
@@ -950,3 +958,5 @@ $("#gen-marks")?.addEventListener("change", (e) => {
 
 $("#f-text-size")?.addEventListener("change", (e) => { state.textSize = Number(e.target.value); update(); });
 $("#f-heading-size")?.addEventListener("change", (e) => { state.headingSize = Number(e.target.value); update(); });
+
+$("#f-font")?.addEventListener("change", (e) => { state.font = e.target.value; update(); });
