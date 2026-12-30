@@ -534,6 +534,67 @@ Ans: Apps made for one operating system. Fast; full use of camera and sensors.
 2. Write any three attributes of the TABLE tag. (3 marks)
 Ans: BORDER, BGCOLOR, WIDTH.`;
 
+// ---------- Word (.docx) upload: read text, fix alignment ----------
+async function docxToText(file) {
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const view = new DataView(buf.buffer);
+  // Find End Of Central Directory record
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= 0; i--) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("not a docx");
+  const count = view.getUint16(eocd + 10, true);
+  let off = view.getUint32(eocd + 16, true);
+  const decoder = new TextDecoder();
+  for (let n = 0; n < count; n++) {
+    const method = view.getUint16(off + 10, true);
+    const compSize = view.getUint32(off + 20, true);
+    const nameLen = view.getUint16(off + 28, true);
+    const extraLen = view.getUint16(off + 30, true);
+    const commentLen = view.getUint16(off + 32, true);
+    const localOff = view.getUint32(off + 42, true);
+    const name = decoder.decode(buf.slice(off + 46, off + 46 + nameLen));
+    if (name === "word/document.xml") {
+      const lNameLen = view.getUint16(localOff + 26, true);
+      const lExtraLen = view.getUint16(localOff + 28, true);
+      const dataStart = localOff + 30 + lNameLen + lExtraLen;
+      const comp = buf.slice(dataStart, dataStart + compSize);
+      let xml;
+      if (method === 0) {
+        xml = decoder.decode(comp);
+      } else {
+        const stream = new Blob([comp]).stream()
+          .pipeThrough(new DecompressionStream("deflate-raw"));
+        xml = await new Response(stream).text();
+      }
+      const doc = new DOMParser().parseFromString(xml, "text/xml");
+      const paras = [...doc.getElementsByTagName("w:p")].map((p) =>
+        [...p.getElementsByTagName("w:t")].map((t) => t.textContent).join("")
+      );
+      return paras.join("\n");
+    }
+    off += 46 + nameLen + extraLen + commentLen;
+  }
+  throw new Error("document.xml not found");
+}
+
+$("#word-file")?.addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const text = file.name.toLowerCase().endsWith(".txt")
+      ? await file.text()
+      : await docxToText(file);
+    if (!text.trim()) { alert("Sorry, I could not read questions from that file."); return; }
+    $("#paste-box").value = text;
+    $("#btn-fix-paper").click();
+  } catch (err) {
+    alert("Sorry, I could not read that file. Please use a .docx Word file, or copy and paste the questions.");
+  }
+  event.target.value = "";
+});
+
 $("#btn-paste-example")?.addEventListener("click", () => {
   $("#paste-box").value = PASTE_EXAMPLE;
   $("#paste-box").focus();
