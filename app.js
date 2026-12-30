@@ -1246,6 +1246,7 @@ function renderHistory() {
       const p = list[Number(btn.dataset.openPaper)];
       if (!p) return;
       state = JSON.parse(p.snap);
+      document.body.classList.remove("start-screen");
       update(); setView("paper"); scrollToEl("#preview-wrap");
     }));
   host.querySelectorAll("[data-del-paper]").forEach(btn =>
@@ -1298,5 +1299,7 @@ function showOnlyMode(id) {
 document.querySelectorAll(".hero-card").forEach(card =>
   card.addEventListener("click", () => {
     const id = (card.getAttribute("href") || "").replace("#", "");
-    if (id) showOnlyMode(id);
+    if (id) { document.body.classList.remove("start-screen"); showOnlyMode(id); }
   }));
+
+document.body.classList.add("start-screen");
