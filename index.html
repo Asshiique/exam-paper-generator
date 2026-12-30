@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1d6f5c">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
 <header class="app-header">
@@ -197,6 +197,32 @@
       <p id="marks-check" class="marks-check" role="status"></p>
     </div>
 
+    <div class="card" id="maths-card" hidden>
+      <h2>🔢 Maths sums generator</h2>
+      <p class="hint">Subject is Maths, so this appeared. Choose sums and tap the button.</p>
+      <label>Class level
+        <select id="maths-level">
+          <option value="1">Class 1-2 — small numbers</option>
+          <option value="2" selected>Class 3-4 — medium numbers</option>
+          <option value="3">Class 5-7 — bigger numbers</option>
+        </select>
+      </label>
+      <div class="row wrap">
+        <label><input type="checkbox" class="maths-op" value="+" checked> Add (+)</label>
+        <label><input type="checkbox" class="maths-op" value="-" checked> Subtract (-)</label>
+        <label><input type="checkbox" class="maths-op" value="x" checked> Multiply (x)</label>
+        <label><input type="checkbox" class="maths-op" value="/" checked> Divide (÷)</label>
+      </div>
+      <label>How many sums?
+        <select id="maths-count">
+          <option value="10">10 sums</option>
+          <option value="20" selected>20 sums</option>
+          <option value="30">30 sums</option>
+        </select>
+      </label>
+      <button id="btn-maths" type="button" class="primary big-btn">🔢 Make Maths sums</button>
+    </div>
+
     <div class="card">
       <h2>Step 3 — Check your questions</h2>
       <p class="hint">Your questions are shown here. Tap any question to correct it.
@@ -213,6 +239,8 @@
       or choose your printer to print.</p>
       <button id="btn-print-paper" type="button" class="primary big-btn">
         ⬇️ Download paper for students (PDF)</button>
+      <button id="btn-word" type="button" class="big-btn">
+        📝 Download Word file (for editing)</button>
       <a class="big-btn share-btn" target="_blank" rel="noopener"
          href="https://wa.me/?text=Free%20Exam%20Paper%20Generator%20for%20teachers%3A%20https%3A%2F%2Fasshiique.github.io%2Fexam-paper-generator%2F">
         ↗ Share this tool on WhatsApp</a>
@@ -305,7 +333,7 @@
   </div>
 </template>
 
-<script src="app.js?v=29"></script>
+<script src="app.js?v=30"></script>
 <script data-goatcounter="https://ashiique-teacher-tools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <a href="#" class="back-top">⬆ Top</a>
 </body>

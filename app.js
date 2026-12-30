@@ -992,3 +992,55 @@ $("#f-text-size")?.addEventListener("change", (e) => { state.textSize = Number(e
 $("#f-heading-size")?.addEventListener("change", (e) => { state.headingSize = Number(e.target.value); update(); });
 
 $("#f-font")?.addEventListener("change", (e) => { state.font = e.target.value; update(); });
+
+// ---------- Maths sums: only when subject is Maths ----------
+function syncMathsCard() {
+  const subj = (state.subject || "").toLowerCase();
+  const card = $("#maths-card");
+  if (card) card.hidden = !/(maths|math|mathematics|ganitham|കണക്ക്)/.test(subj);
+}
+$("#f-subject")?.addEventListener("input", () => setTimeout(syncMathsCard, 50));
+setInterval(syncMathsCard, 1500);
+
+$("#btn-maths")?.addEventListener("click", () => {
+  const level = Number($("#maths-level").value);
+  const count = Number($("#maths-count").value);
+  const ops = [...document.querySelectorAll(".maths-op:checked")].map(x => x.value);
+  if (!ops.length) { alert("Please tick at least one: Add, Subtract, Multiply or Divide."); return; }
+  const max = level === 1 ? 20 : level === 2 ? 100 : 500;
+  const rnd = (n) => 2 + Math.floor(Math.random() * n);
+  const questions = [];
+  for (let n = 0; n < count; n++) {
+    const op = ops[n % ops.length];
+    let a, b, ans, sym;
+    if (op === "+") { a = rnd(max); b = rnd(max); ans = a + b; sym = "+"; }
+    else if (op === "-") { a = rnd(max); b = rnd(a - 1); ans = a - b; sym = "-"; }
+    else if (op === "x") { a = rnd(level === 1 ? 5 : level === 2 ? 12 : 25); b = rnd(level === 1 ? 5 : 12); ans = a * b; sym = "×"; }
+    else { b = rnd(level === 1 ? 5 : 12); ans = rnd(level === 1 ? 5 : 12); a = b * ans; sym = "÷"; }
+    questions.push({ type: "short", marks: 1, text: `${a} ${sym} ${b} = ______`,
+                     options: "", answer: String(ans), image: "" });
+  }
+  if (state.sections.some(s => s.questions.some(q => q.text.trim())) &&
+      !confirm("Make Maths sums paper? Old paper will be removed. Tap OK.\n\nകണക്ക് ചോദ്യങ്ങൾ ഉണ്ടാക്കട്ടെ? OK അമർത്തുക.")) return;
+  state = { ...state, maxMarks: count,
+    sections: [{ title: "Do the following sums", instruction: "Write the answer.", questions }] };
+  update();
+  scrollToEl("#preview-wrap");
+});
+
+// ---------- Word download ----------
+$("#btn-word")?.addEventListener("click", () => {
+  setView("paper");
+  const paper = document.querySelector("#preview")?.innerHTML || "";
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">
+<head><meta charset="utf-8"><title>Question Paper</title>
+<style>body{font-family:"Times New Roman",serif;font-size:${state.textSize || 14}pt}
+h1,h2{text-align:center;text-transform:uppercase;font-size:${state.headingSize || 16}pt}</style></head>
+<body>${paper}</body></html>`;
+  const blob = new Blob(["\ufeff" + html], { type: "application/msword" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "question-paper.doc";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
