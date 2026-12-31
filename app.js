@@ -780,10 +780,10 @@ function lessonSentences(text) {
 }
 function keywordsOf(sentence) {
   const words = sentence.replace(/[.,!?;:"'()]/g, "").split(/\s+/);
-  return words.filter((w, idx) => /^[A-Za-z][A-Za-z'-]*$/.test(w) && /[aeiou]/i.test(w) && !STOPWORDS.has(w.toLowerCase()) &&
+  return words.filter((w, idx) => /^[A-Za-z][A-Za-z'-]*$/.test(w) && /[aeiou]/i.test(w) && !STOPWORDS.has(w.toLowerCase()) && !/^(true|false|their|there|these|those|each|other|many|good|dark|one|two|day|way)$/i.test(w) &&
     !/(ing|ed|ly)$/i.test(w) &&
     (/^\d/.test(w) || /^[A-Z][a-z]+$/.test(w) ||
-     (w.length >= 4 && w.length <= 12 && !/^(which|where|when|what|with|from|into|about|their|there|these|those|them|then|than|also|very|much|many|more|most|such|only|over|under|after|before|because|through|between|their|there|true|false|each|other|many|good|dark)$/i.test(w))));
+     (w.length >= 4 && w.length <= 12 && !/^(which|where|when|what|with|from|into|about|their|there|these|those|them|then|than|also|very|much|many|more|most|such|only|over|under|after|before|because|through|between|true|false|each|other|good|dark)$/i.test(w))));
 }
 function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
   const seed = Math.floor(Math.random()*1000);
