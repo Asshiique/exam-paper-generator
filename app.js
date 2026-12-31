@@ -819,7 +819,7 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
   const sentences = lessonSentences(text);
   const seenS = new Set(), seenK = new Set();
   sentences.sort(()=>Math.random()-0.5); const usable = sentences.map(s => ({ s, keys: keywordsOf(s) })).filter(x => {
-    const best = [...x.keys].sort((a,b)=>b.length-a.length)[0].toLowerCase();
+    const best = [...x.keys].sort((a,b)=>((/^[A-Z]/.test(b)-/^[A-Z]/.test(a)) || b.length-a.length))[0].toLowerCase();
     if (!x.keys.length || seenS.has(x.s) || seenK.has(best)) return false;
     seenS.add(x.s); seenK.add(best); return true;
   });
