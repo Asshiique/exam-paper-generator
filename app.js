@@ -237,7 +237,7 @@ function renderEditor() {
 /* ---------------- Preview rendering ---------------- */
 function answerLines(q) {
   const counts = state.answerInPaper
-    ? { short: 3, long: 8, code: 8, name: 2, oneword: 1 }
+    ? { short: 3, long: 8, code: 8, name: 1, oneword: 1, fill: 1, mcq: 1, truefalse: 1 }
     : {};
   const n = counts[q.type] || 0;
   if (!n) return "";
@@ -260,7 +260,7 @@ function renderPreview() {
   let html = "";
   if (isKey) html += `<p class="key-note">ANSWER KEY — FOR TEACHER ONLY<br>Do not print this page for students.</p>`;
   html += `<h1>${esc(state.school)}</h1>`;
-  html += `<h2>${esc(state.exam)}</h2>`;
+  if (state.exam) html += `<h2>${esc(state.exam)}</h2>`;
   if (state.subject) html += `<h2 class="paper-subject">${esc(state.subject)}</h2>`;
   html += `<div class="meta">
       <div class="meta-left">
@@ -281,7 +281,7 @@ function renderPreview() {
 
   state.sections.filter(sec => sec.questions.some(q => q.text.trim())).forEach((section, si) => {
     html += `<h3 class="section-title"><span>${LETTERS[si] || si + 1}. ${esc(/^\d+$/.test(section.title.trim())?"Answer the following":section.title)}</span>
-             <span>(${sectionMarks(section)} ${sectionMarks(section)===1?"mark":"marks"})</span></h3>`;
+             <span class="sec-marks">(${sectionMarks(section)} ${sectionMarks(section)===1?"mark":"marks"})</span></h3>`;
     if (section.instruction &&
         !section.instruction.toLowerCase().includes(section.title.toLowerCase().slice(0, 12)))
       html += `<p class="instruction">${esc(section.instruction.replace(/\(\s*\d+\s*[*x]\s*\d+\s*=\s*\d+\s*\)/i, "").trim())}</p>`;
@@ -626,6 +626,7 @@ function parsePastedPaper(raw) {
     if (/^a\s+b$/i.test(s.title.trim())) s.title = "Match the following";
   }
   result.sections = result.sections.filter((s) => s.questions.length);
+  if (/^(1|2|i|ii|lkg|ukg)$/i.test(String(result.className).trim())) result.answerInPaper = true;
   return result;
 }
 // PARSER-END
