@@ -1172,21 +1172,29 @@ $("#btn-word")?.addEventListener("click", () => {
     <td align="left"><b>CLASS:</b> ${esc(romanClass(state.className))}</td>
     <td align="right"><b>TIME:</b> ${esc(state.time)}<br><b>MARKS:</b> ${esc(state.maxMarks)}</td>
   </tr></table>`;
+  body += `<p style="border-top:2px solid #000;margin:8pt 0"></p>`;
   if (state.answerInPaper)
-    body += `<p><b>Name:</b> ________________________ &nbsp; <b>Class:</b> __________ &nbsp; <b>Roll No:</b> __________</p>`;
+    body += `<p><b>Name:</b> ________________________ &nbsp; <b>Class:</b> __________ &nbsp; <b>Roll No:</b> __________</p><p style="border-top:2px solid #000;margin:8pt 0"></p>`;
   state.sections.filter(sec => sec.questions.some(q => q.text.trim())).forEach((section, si) => {
     body += `<table width="100%" style="margin-top:14pt"><tr>
       <td align="left"><b>${LETTERS[si] || si + 1}. ${esc(section.title.toUpperCase())}</b></td>
       <td align="right"><b>(${sectionMarks(section)} ${sectionMarks(section)===1?"MARK":"MARKS"})</b></td></tr></table>`;
     if (section.instruction)
       body += `<p style="margin:2pt 0"><i>${esc(section.instruction)}</i></p>`;
-    section.questions.filter(q => q.text.trim()).forEach((q, qi) => {
+    const matchQs = section.questions.filter(q=>q.type==="match" && q.text.trim());
+    if (matchQs.length) {
+      const rights = matchQs.map(q=>q.options||q.answer);
+      const shuffled = rights.map((_,j)=>rights[(j+1)%rights.length]);
+      body += `<table width="100%" border="1" cellspacing="0" cellpadding="4"><tr><td><b>A</b></td><td><b>B</b></td></tr>` +
+        matchQs.map((q,j)=>`<tr><td>${j+1}. ${esc(q.text)}</td><td>${String.fromCharCode(97+j)}) ${esc(shuffled[j])}</td></tr>`).join("") + `</table>`;
+    }
+    section.questions.filter(q => q.text.trim() && q.type!=="match").forEach((q, qi) => {
       body += `<p style="margin:8pt 0 2pt">${qi + 1}. ${esc(q.text)}</p>`;
       if (q.type === "mcq" && q.options.trim())
         q.options.split("\n").map(o => o.trim()).filter(Boolean).forEach((o, oi) =>
           body += `<p style="margin:0 0 0 24pt">(${String.fromCharCode(97 + oi)}) ${esc(o)}</p>`);
       const lines = state.answerInPaper
-        ? ({ mcq: 1, fill: 1, short: 3, long: 8, code: 8 })[q.type] || 0
+        ? ({ mcq: 1, fill: 1, truefalse: 1, name: 1, oneword: 1, short: 3, long: 8, code: 8 })[q.type] || 0
         : ({ short: 2, long: 6, code: 8 })[q.type] || 0;
       for (let n = 0; n < lines; n++)
         body += `<p style="border-bottom:1px solid #999;margin:18pt 0 0">&nbsp;</p>`;
