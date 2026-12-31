@@ -769,16 +769,21 @@ const STOPWORDS = new Set(("the a an and or but if then else of at by for with a
 function lessonSentences(text) {
   return text.replace(/\s+/g, " ").match(/[^.!?]+[.!?]+/g)?.map(x => x.trim())
     .filter(x => { const w = x.split(" ").length;
-      return w >= 4 && w <= 32 &&
-        !/chapter\s*\d|simple notes|notes for class|introduction to|table of contents/i.test(x); }) || [];
+      const letters = (x.match(/[A-Za-z]/g)||[]).length;
+      const cleanWords = x.split(" ").filter(t=>/^[A-Za-z][A-Za-z'-]*[.,]?$/.test(t)).length;
+      return w >= 6 && w <= 26 && !x.includes('"') && (x.match(/,/g)||[]).length <= 2 &&
+        letters / x.length > 0.82 && cleanWords / w > 0.85 && !/[<>|§~^_=+\\/@#]/.test(x) &&
+        !/\b[a-z]{1,2}\d|\d[a-z]\b/i.test(x) &&
+        /\b(is|are|was|were|has|have|means|called|known)\b|\b[a-z]{3,}(s|ed)\b/i.test(x) &&
+        !/^(he|she|it|they|we|you|i|and|but|so|then|there|this|that)\b/i.test(x) &&
+        !/chapter\s*\d|simple notes|notes for class|introduction to|table of contents|exercise|question|answer the|fill in|choose the/i.test(x); }) || [];
 }
 function keywordsOf(sentence) {
   const words = sentence.replace(/[.,!?;:"'()]/g, "").split(/\s+/);
-  return words.filter((w, idx) =>
-    /^\d/.test(w) ||
-    (idx > 0 && /^[A-Z][a-z]+$/.test(w)) ||
-    (w.length >= 5 && w.length <= 12 && !STOPWORDS.has(w.toLowerCase()) &&
-     !/^(chapter|introduction|notes|class|simple|popular)$/i.test(w)));
+  return words.filter((w, idx) => /^[A-Za-z][A-Za-z'-]*$/.test(w) && /[aeiou]/i.test(w) && !STOPWORDS.has(w.toLowerCase()) &&
+    !/(ing|ed|ly)$/i.test(w) &&
+    (/^\d/.test(w) || /^[A-Z][a-z]+$/.test(w) ||
+     (w.length >= 4 && w.length <= 12 && !/^(which|where|when|what|with|from|into|about|their|there|these|those|them|then|than|also|very|much|many|more|most|such|only|over|under|after|before|because|through|between)$/i.test(w))));
 }
 function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
   const seed = Math.floor(Math.random()*1000);
@@ -814,8 +819,8 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
   const sentences = lessonSentences(text);
   const seenS = new Set(), seenK = new Set();
   sentences.sort(()=>Math.random()-0.5); const usable = sentences.map(s => ({ s, keys: keywordsOf(s) })).filter(x => {
-    if (!x.keys.length || seenS.has(x.s) || seenK.has(x.keys[0].toLowerCase())) return false;
-    seenS.add(x.s); seenK.add(x.keys[0].toLowerCase()); return true;
+    if (!x.keys.length || seenS.has(x.s)) return false;
+    seenS.add(x.s); return true;
   });
   if (usable.length < 3) return null;
   const allKeys = [...new Set(usable.flatMap(x => x.keys))];
@@ -884,12 +889,12 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
   for (let i = 0; i < nShort; i++) {
     const item = next(); if(!item) break;
     let q;
-    if (level === "easy") q = `Answer from the lesson: ${item.s.replace(/[.!?]$/, "")} — write about it.`;
+    const subj = item.s.match(/^([A-Z][A-Za-z ]{2,30}?)\s+(is|are|was|were|means)\b/);
+    const key = [...item.keys].sort((a,b)=>b.length-a.length)[0];
+    if (/\bbecause\b/i.test(item.s)) q = `Why ${item.s.split(/\bbecause\b/i)[0].replace(/[.!?]$/,"").replace(/^([A-Z])/,c=>c.toLowerCase())}? Give the reason from the lesson.`;
+    else if (subj) q = level === "hard" ? `Explain ${subj[1].trim()} in detail and give an example.` : `What ${subj[2]==="are"?"are":"is"} ${subj[1].trim()}? Write in your own words.`;
     else if (level === "creative") q = thinking[i % thinking.length](item);
-    else if (level === "hard") q = i % 2 ? thinking[i % thinking.length](item)
-      : `Explain in detail and give an example: ${item.s.replace(/[.!?]$/, "")}.`;
-    else q = i % 3 === 2 ? thinking[i % thinking.length](item)
-      : `Write in your own words: ${item.s.replace(/[.!?]$/, "")} — explain.`;
+    else q = `What does the lesson say about ${key}? Write two points.`;
     short.push({ type: level === "creative" || level === "hard" ? "long" : "short",
       marks: 2, text: q, options: "",
       answer: `From the lesson: ${item.s} (Accept the student's own thinking with reasons.)`, image: "" });
