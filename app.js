@@ -512,7 +512,9 @@ function parsePastedPaper(raw) {
     }
     if ((m = line.match(/^class\s*[:\-]?\s*(.+)$/i))) { result.className = m[1].trim(); continue; }
     if ((m = line.match(/^(.+?)\s+time\s*[:\-]?\s*([\d.]+\s*(?:hr|hour|min)[a-z]*)\s+(?:maximum\s+)?marks?\s*[:\-]?\s*(\d+)$/i))) {
-      result.subject = m[1].trim(); result.time = m[2].trim(); result.maxMarks = m[3]; continue; }
+      result.subject = m[1].replace(/^subject\s*[:\-]?\s*/i,"").trim(); result.time = m[2].trim(); result.maxMarks = m[3]; continue; }
+    if ((m = line.match(/^(?:grade|class|standard)\s*[:\-]?\s*(\d+|[IVX]+)\b/i)) && !result.className) { result.className=m[1]; if(/question paper/i.test(line)) continue; }
+    if (/best of luck|answer all the questions|^name\s*:/i.test(line)) continue;
     if ((m = line.match(/^subject\s*[:\-]?\s*(.+)$/i))) { result.subject = m[1].trim(); continue; }
     if ((m = line.match(/^time\s*[:\-]?\s*(.+)$/i))) { result.time = m[1].trim(); continue; }
     if ((m = line.match(/^(?:max(?:imum)?\s*)?marks?\s*[:\-]?\s*(\d+(?:\.\d+)?)$/i))) { result.maxMarks = m[1]; continue; }
@@ -535,16 +537,16 @@ function parsePastedPaper(raw) {
         (m = line.match(/^[A-Za-z]\s+((?:choose|match|answer|fill|name|true|one word|write)\b.+)$/i)) ||
         (/^[A-Z][A-Z \-/&]{5,}$/.test(line.replace(/\(\d+\s*marks?\)/i, "").trim()) && line.length < 70)) {
       const titleRaw = (m ? m[1] : line).trim();
-      const perQ = titleRaw.match(/\(\s*\d+\s*[*x]\s*(\d+(?:\.\d+)?)\s*=\s*\d+\s*\)/i);
+      const perQ = titleRaw.match(/\(\s*\d+\s*[*x×]\s*(\d+(?:\.\d+)?)\s*=\s*\d+(?:\s*marks?)?\s*\)/i);
       section = {
         perQuestionMarks: perQ ? Number(perQ[1]) : null,
-        title: (()=>{ let t=titleRaw.replace(/\(?\s*\d+\s*[*x]\s*\d+\s*=\s*\d+\s*\)?/i,"").replace(/\(?\d+(?:\.\d+)?\s*marks?\)?/i,"").trim();
-          if(/choose/i.test(t)) return "Choose the correct answer";
+        title: (()=>{ let t=titleRaw.replace(/\(?\s*\d+\s*[*x×]\s*\d+\s*=\s*\d+(?:\s*marks?)?\s*\)?/i,"").replace(/\(?\d+(?:\.\d+)?\s*marks?\)?/i,"").trim();
+          if(/one[- ]word/i.test(t)) return "One word answer";
+          if(/true/i.test(t)) return "True or False";
           if(/match/i.test(t)) return "Match the following";
           if(/fill/i.test(t)) return "Fill in the blanks";
           if(/name/i.test(t)) return "Name the following";
-          if(/true/i.test(t)) return "True or False";
-          if(/one word/i.test(t)) return "One word answer";
+          if(/choose/i.test(t)) return "Choose the correct answer";
           if(/answer|write/i.test(t)) return "Answer the following";
           return t.replace(/\b\w/g,c=>c.toUpperCase()); })(),
         instruction: "",
