@@ -1397,6 +1397,7 @@ function exportProblem() {
   if (badMcq.length) problems.push(badMcq.length + " MCQ question(s) do not have 4 different options.");
   const matchCount = qs.filter(q=>q.type==="match").length;
   if (matchCount === 1) problems.push("Match the following needs at least 2 pairs.");
+  if (qs.some(q=>/picture|image|shown below|look at the/i.test(q.text) && !q.image)) problems.push("A question mentions a picture, but no picture is added. Add the picture or change the question.");
   return problems.join("\n");
 }
 ["btn-print-paper","btn-print-only","pv-pdf","pv-print","btn-word","pv-word","btn-print-key","pv-answers"].forEach(id =>
