@@ -503,6 +503,8 @@ function parsePastedPaper(raw) {
       result.className = m[2]; continue;
     }
     if ((m = line.match(/^class\s*[:\-]?\s*(.+)$/i))) { result.className = m[1].trim(); continue; }
+    if ((m = line.match(/^(.+?)\s+time\s*[:\-]?\s*([\d.]+\s*(?:hr|hour|min)[a-z]*)\s+(?:maximum\s+)?marks?\s*[:\-]?\s*(\d+)$/i))) {
+      result.subject = m[1].trim(); result.time = m[2].trim(); result.maxMarks = m[3]; continue; }
     if ((m = line.match(/^subject\s*[:\-]?\s*(.+)$/i))) { result.subject = m[1].trim(); continue; }
     if ((m = line.match(/^time\s*[:\-]?\s*(.+)$/i))) { result.time = m[1].trim(); continue; }
     if ((m = line.match(/^(?:max(?:imum)?\s*)?marks?\s*[:\-]?\s*(\d+(?:\.\d+)?)$/i))) { result.maxMarks = m[1]; continue; }
