@@ -842,11 +842,16 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
     hard:     { mcq: 0.20, fill: 0.15, tf: 0.15 },
     creative: { mcq: 0.15, fill: 0.10, tf: 0.10 }
   }[level] || { mcq: 0.25, fill: 0.25, tf: 0.25 };
-  const nMcq = Math.round(totalMarks * mix.mcq);
-  const nFill = Math.round(totalMarks * mix.fill);
-  const nTf = Math.round(totalMarks * mix.tf);
-  const shortMarks = totalMarks - nMcq - nFill - nTf;
-  const nShort = Math.max(1, Math.floor(shortMarks / 2));
+  const want = id => { const el = document.querySelector(id); return !el || el.checked; };
+  const types = ["mcq","fill","tf","name","match","oneword","short"].filter(k=>want("#gen-type-"+k));
+  const share = types.length ? totalMarks / types.length : totalMarks;
+  const nMcq = types.includes("mcq") ? Math.max(1,Math.round(share)) : 0;
+  const nFill = types.includes("fill") ? Math.max(1,Math.round(share)) : 0;
+  const nTf = types.includes("tf") ? Math.max(1,Math.round(share)) : 0;
+  const nName = types.includes("name") ? Math.max(1,Math.round(share)) : 0;
+  const nMatch = types.includes("match") ? Math.max(2,Math.round(share)) : 0;
+  const nOne = types.includes("oneword") ? Math.max(1,Math.round(share)) : 0;
+  const nShort = types.includes("short") ? Math.max(1,Math.floor(share/2)) : 0;
   let idx = 0;
   const next = () => idx < usable.length ? usable[idx++] : null;
   const blank = (item) => {
@@ -854,7 +859,7 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
     const text = item.s.replace(new RegExp("\\b" + key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b"), "_____");
     return { key, text: text.includes("_____") ? text : item.s + " _____" };
   };
-  const mcq = [], fill = [], tf = [], short = [];
+  const mcq = [], fill = [], tf = [], short = [], nameQ = [], matchQ = [], oneQ = [];
   for (let i = 0; i < nMcq; i++) {
     const item = next(); if(!item) break;
     const { key, text: q } = blank(item);
@@ -879,6 +884,9 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
       tf.push({ type: "truefalse", marks: 1, text: `${stmt} (   )`, options: "", answer: `False (correct: ${key})`, image: "" });
     }
   }
+  for (let i = 0; i < nName; i++) { const item = next(); if(!item) break; const {key,text:q}=blank(item); nameQ.push({type:"name",marks:1,text:q,options:"",answer:key,image:""}); }
+  for (let i = 0; i < nMatch; i++) { const item = next(); if(!item) break; const {key,text:q}=blank(item); matchQ.push({type:"match",marks:1,text:key,options:q.length>80?q.slice(0,80).replace(/\s+\S*$/,"")+"…":q,answer:key,image:""}); }
+  for (let i = 0; i < nOne; i++) { const item = next(); if(!item) break; const {key,text:q}=blank(item); oneQ.push({type:"oneword",marks:1,text:q,options:"",answer:key,image:""}); }
   const thinking = [
     (item) => `Why do you think this is important? "${item.s}" Give two reasons.`,
     (item) => `What will happen if this changes? Think and write: "${item.s}"`,
@@ -900,11 +908,15 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
       marks: 2, text: q, options: "",
       answer: `From the lesson: ${item.s} (Accept the student's own thinking with reasons.)`, image: "" });
   }
-  if (short.length) short[short.length - 1].marks += totalMarks - (mcq.length + fill.length + tf.length + short.reduce((a,q)=>a+q.marks,0));
+  const allQ = [...mcq,...fill,...tf,...nameQ,...matchQ,...oneQ,...short];
+  if (allQ.length) allQ[allQ.length-1].marks += totalMarks - allQ.reduce((a,q)=>a+q.marks,0);
   const sections = [
     { title: T.mcq, instruction: T.mcqI, questions: mcq },
     { title: T.fill, instruction: T.fillI + (document.querySelector("#gen-wordbank")?.checked && fill.length ? " Word bank: " + fill.map(q=>q.answer).sort().join(", ") + "." : ""), questions: fill },
     { title: T.tf, instruction: T.tfI, questions: tf },
+    { title: "Name the following", instruction: "Name the following.", questions: nameQ },
+    { title: "Match the following", instruction: "Match the following.", questions: matchQ },
+    { title: "One word answer", instruction: "Write one word answers.", questions: oneQ },
     { title: T.ans, instruction: T.ansI, questions: short }
   ].filter(s => s.questions.length);
   return sections;

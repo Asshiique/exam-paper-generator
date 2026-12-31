@@ -95,6 +95,15 @@
           <option value="creative">Creative — thinking and imagination questions</option>
         </select>
       </label>
+      <fieldset><legend>Question types you want (tick only what you need)</legend>
+        <label><input type="checkbox" id="gen-type-mcq" checked> Choose the correct answer (MCQ)</label>
+        <label><input type="checkbox" id="gen-type-fill" checked> Fill in the blanks</label>
+        <label><input type="checkbox" id="gen-type-tf" checked> True or False</label>
+        <label><input type="checkbox" id="gen-type-name"> Name the following</label>
+        <label><input type="checkbox" id="gen-type-match"> Match the following</label>
+        <label><input type="checkbox" id="gen-type-oneword"> One word answer</label>
+        <label><input type="checkbox" id="gen-type-short" checked> Answer the following</label>
+      </fieldset>
       <label><input type="checkbox" id="gen-wordbank"> Add word bank for fill in the blanks (only if needed)</label>
       <label>Total marks
         <select id="gen-marks">
@@ -414,7 +423,7 @@
   </div>
 </template>
 
-<script src="app.js?v=107"></script>
+<script src="app.js?v=108"></script>
 <script data-goatcounter="https://ashiique-teacher-tools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <a href="#" class="back-top">⬆ Top</a>
 </body>
