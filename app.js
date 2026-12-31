@@ -1189,20 +1189,24 @@ function regenerateSection(sec, typeName) {
   const marksEach = Math.max(0.5, Math.floor((sectionTotal/count)*2)/2);
   const allKeys = [...new Set(usable.flatMap(x => x.keys))];
   const seen = new Set();
-  const distinct = usable.filter(x => { const k = x.keys[0].toLowerCase();
+  const bestKey = x => [...x.keys].sort((a,b)=>((/^[A-Z]/.test(b)-/^[A-Z]/.test(a)) || b.length-a.length))[0];
+  const distinct = usable.filter(x => { const k = bestKey(x).toLowerCase();
     if (seen.has(k)) return false; seen.add(k); return true; });
-  const pool = distinct.length >= count ? distinct : usable;
-  sec.questions = Array.from({ length: count }, (_, i) => {
-    const item = pool[(i * 2 + 1) % pool.length];
-    const key = item.keys[0];
+  const pool = distinct;
+  sec.questions = Array.from({ length: Math.min(count, pool.length) }, (_, i) => {
+    const item = pool[i];
+    const key = bestKey(item);
     if (typeName === "fill") return { type: "fill", marks: marksEach, text: item.s.replace(new RegExp("\\b" + key + "\\b"), "_____"), options: "", answer: key, image: "" };
     if (typeName === "mcq") {
       const opts = [key, ...allKeys.filter(k => k !== key).slice(i, i + 3)]; while(opts.length<4) opts.push("None of these");
       return { type: "mcq", marks: marksEach, text: item.s.replace(new RegExp("\\b" + key + "\\b"), "_____"), options: opts.join("\n"), answer: key, image: "" };
     }
     if (typeName === "name") return { type: "name", marks: marksEach, text: `Name the following from the lesson: ${key}`, options: "", answer: item.s, image: "" };
-    if (typeName === "match") { const capKey = item.keys.find(k=>/^[A-Z]/.test(k)) || key;
-      return { type: "match", marks: marksEach, text: capKey, options: item.s.length>70 ? item.s.slice(0,70).replace(new RegExp("\\b"+capKey+"\\b"),"_____")+"…" : item.s.replace(new RegExp("\\b"+capKey+"\\b"),"_____"), answer: capKey, image: "" }; }
+    if (typeName === "match") { const capKey = key;
+      let clue = item.s.replace(new RegExp("\\b"+capKey+"\\b","g"),"_____");
+      clue = clue.replace(/_____\s*$/,"").trim();
+      if (clue.length>80) clue = clue.slice(0,80).replace(/\s+\S*$/,"")+"…";
+      return { type: "match", marks: marksEach, text: capKey, options: clue, answer: capKey, image: "" }; }
     if (typeName === "truefalse") { const other = allKeys[(i+2)%allKeys.length]||key; const isTrue = i%2===0;
       return { type: "truefalse", marks: marksEach, text: (isTrue?item.s:item.s.replace(new RegExp("\\b"+key+"\\b"),other)) + " (   )", options: "", answer: isTrue?"True":"False", image: "" }; }
     if (typeName === "oneword") return { type: "oneword", marks: marksEach, text: `Write one word: ${item.s.replace(new RegExp("\\b" + key + "\\b"), "_____")}`, options: "", answer: key, image: "" };
