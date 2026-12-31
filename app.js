@@ -107,7 +107,15 @@ function renderEditor() {
   if (fm && state.maxMarks !== "" && state.maxMarks != null && ![...fm.options].some(o=>o.value===String(state.maxMarks))) {
     const opt = document.createElement("option"); opt.value = String(state.maxMarks); opt.textContent = String(state.maxMarks); fm.appendChild(opt);
   }
-  for (const [sel, key] of fieldMap) $(sel).value = state[key] ?? "";
+  for (const [sel, key] of fieldMap) {
+    const el=$(sel); let v=state[key] ?? "";
+    if (key==="className") v=romanClass(v);
+    if (key==="time") v=String(v).toLowerCase();
+    if (el && el.tagName==="SELECT" && v && ![...el.options].some(o=>o.value===String(v))) {
+      const o=document.createElement("option"); o.value=String(v); o.textContent=String(v); el.appendChild(o);
+    }
+    if (el) el.value=v;
+  }
   const aip = $("#f-answer-in-paper"); if (aip) aip.checked = !!state.answerInPaper;
   const ts = $("#f-text-size"); if (ts) ts.value = String(state.textSize || 14);
   const hs = $("#f-heading-size"); if (hs) hs.value = String(state.headingSize || 16);
@@ -768,16 +776,17 @@ $("#btn-fix-paper")?.addEventListener("click", () => {
     return;
   }
   if (state.sections.some((s) => s.questions.some((q) => q.text.trim())) &&
-      !confirm("Make new paper? Old paper is saved in My papers and you can undo after. Tap OK to continue.\n\nപുതിയ പേപ്പർ ഉണ്ടാക്കട്ടെ? OK അമർത്തുക.")) return;
+      !confirm("Make new paper? Old paper is saved in My papers and you can undo after. Tap OK to continue.\n\nപുതിയ പേപ്പർ ഉണ്ടാക്കട്ടെ? OK അമർത്തുക.")) {
+    alert("Kept your old paper. Tap Make my paper neat again and tap OK to replace it."); return; }
   // Keep existing header details if the pasted text did not include them
   backupBeforeReplace(); state = {
     school: parsed.school || state.school,
-    exam: parsed.exam || state.exam,
-    className: parsed.className || state.className,
+    exam: parsed.school ? parsed.exam : (parsed.exam || state.exam),
+    className: romanClass(parsed.className || state.className),
     subject: parsed.subject || state.subject,
-    time: parsed.time || state.time,
+    time: String(parsed.time || state.time || "").toLowerCase().replace(/\bhrs?\b/,"hour").replace(/\b1 hour\b/,"1 hour"),
     maxMarks: parsed.maxMarks || state.maxMarks,
-    answerInPaper: state.answerInPaper,
+    answerInPaper: parsed.answerInPaper || state.answerInPaper,
     sections: parsed.sections
   };
   update();
