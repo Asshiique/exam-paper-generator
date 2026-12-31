@@ -395,8 +395,16 @@ function setView(next) {
 $("#tab-paper").addEventListener("click", () => setView("paper"));
 $("#tab-key").addEventListener("click", () => setView("key"));
 
-$("#btn-print-paper").addEventListener("click", () => { setView("paper"); document.title="Question Paper"; setTimeout(()=>window.print(),50); });
-$("#btn-print-key").addEventListener("click", () => { setView("key"); window.print(); });
+function printOnlyPaper(view){
+  setView(view); document.title = view==="key" ? "Answer Key" : "Question Paper";
+  const hide = ["#my-papers",".hero-menu",".app-header",".editor",".preview-tabs",".preview-actions",".app-footer",".mobile-bar",".back-top"];
+  hide.forEach(sel=>document.querySelectorAll(sel).forEach(el=>{el.dataset._d=el.style.display;el.style.display="none";}));
+  setTimeout(()=>{ window.print();
+    setTimeout(()=>hide.forEach(sel=>document.querySelectorAll(sel).forEach(el=>{el.style.display=el.dataset._d||"";})),800);
+  },80);
+}
+$("#btn-print-paper").addEventListener("click", () => printOnlyPaper("paper"));
+$("#btn-print-key").addEventListener("click", () => printOnlyPaper("key"));
 
 $("#btn-export").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -430,7 +438,7 @@ update();
 const scrollToEl = (sel) => document.querySelector(sel)?.scrollIntoView({ behavior: "smooth", block: "start" });
 $("#mb-edit")?.addEventListener("click", () => scrollToEl("#editor"));
 $("#mb-preview")?.addEventListener("click", () => { setView("paper"); setView("paper"); scrollToEl("#preview-wrap"); });
-$("#mb-print")?.addEventListener("click", () => { setView("paper"); window.print(); });
+$("#mb-print")?.addEventListener("click", () => printOnlyPaper("paper"));
 $("#mb-share")?.addEventListener("click", async () => {
   const shareData = {
     title: "Exam Paper Generator",
@@ -1197,7 +1205,7 @@ td{font-size:${ts}pt;border:none;padding:0;vertical-align:top}</style></head>
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 });
 
-$("#btn-print-only")?.addEventListener("click", () => { setView("paper"); window.print(); });
+$("#btn-print-only")?.addEventListener("click", () => printOnlyPaper("paper"));
 
 
 function regenerateSection(sec, typeName) {
