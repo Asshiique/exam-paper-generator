@@ -776,7 +776,7 @@ function lessonSentences(text) {
         !/\b[a-z]{1,2}\d|\d[a-z]\b/i.test(x) &&
         /\b(is|are|was|were|has|have|means|called|known)\b|\b[a-z]{3,}(s|ed)\b/i.test(x) &&
         !/^(he|she|it|they|we|you|i|and|but|so|then|there|this|that)\b/i.test(x) &&
-        !/chapter\s*\d|simple notes|notes for class|introduction to|table of contents|exercise|question|answer the|fill in|choose the/i.test(x); }) || [];
+        !/chapter\s*\d|simple notes|notes for class|introduction to|table of contents|exercise|question|answer the|fill in|choose the|let us discuss|international school|class\s*\d|part\s*(i|ii|1|2)\b|emerald|school\s+class/i.test(x) && (x.match(/[A-Z]/g)||[]).length / Math.max(1,(x.match(/[A-Za-z]/g)||[]).length) < 0.45; }) || [];
 }
 function keywordsOf(sentence) {
   const words = sentence.replace(/[.,!?;:"'()]/g, "").split(/\s+/);
