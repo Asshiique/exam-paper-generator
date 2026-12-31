@@ -1201,7 +1201,7 @@ function regenerateSection(sec, typeName) {
       const opts = [key, ...allKeys.filter(k => k !== key).slice(i, i + 3)]; while(opts.length<4) opts.push("None of these");
       return { type: "mcq", marks: marksEach, text: item.s.replace(new RegExp("\\b" + key + "\\b"), "_____"), options: opts.join("\n"), answer: key, image: "" };
     }
-    if (typeName === "name") return { type: "name", marks: marksEach, text: `Name the following from the lesson: ${key}`, options: "", answer: item.s, image: "" };
+    if (typeName === "name") return { type: "name", marks: marksEach, text: item.s.replace(new RegExp("\\b"+key+"\\b","g"),"_____"), options: "", answer: key, image: "" };
     if (typeName === "match") { const capKey = key;
       let clue = item.s.replace(new RegExp("\\b"+capKey+"\\b","g"),"_____");
       clue = clue.replace(/_____\s*$/,"").trim();
@@ -1209,7 +1209,7 @@ function regenerateSection(sec, typeName) {
       return { type: "match", marks: marksEach, text: capKey, options: clue, answer: capKey, image: "" }; }
     if (typeName === "truefalse") { const other = allKeys[(i+2)%allKeys.length]||key; const isTrue = i%2===0;
       return { type: "truefalse", marks: marksEach, text: (isTrue?item.s:item.s.replace(new RegExp("\\b"+key+"\\b"),other)) + " (   )", options: "", answer: isTrue?"True":"False", image: "" }; }
-    if (typeName === "oneword") return { type: "oneword", marks: marksEach, text: `Write one word: ${item.s.replace(new RegExp("\\b" + key + "\\b"), "_____")}`, options: "", answer: key, image: "" };
+    if (typeName === "oneword") return { type: "oneword", marks: marksEach, text: item.s.replace(new RegExp("\\b" + key + "\\b","g"), "_____"), options: "", answer: key, image: "" };
     return { type: "short", marks: marksEach, text: `Write about ${key} from the lesson.`, options: "", answer: item.s, image: "" };
   });
   sec.title = { fill: "Fill in the blanks", mcq: "Choose the correct answer", name: "Name the following",
