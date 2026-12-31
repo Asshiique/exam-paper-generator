@@ -596,7 +596,12 @@ function parsePastedPaper(raw) {
       else if (/\b(html|code|program)\b/i.test(q.text) && q.marks >= 3) q.type = "code";
       else if (q.marks >= 3) q.type = "long";
       else q.type = "short";
-      if (/match/i.test(s.title)) q.type = "fill";
+      if (/match/i.test(s.title)) {
+        q.type = "match";
+        const pair = q.text.match(/^(.+?)\s*[-\u2013\u2014:]\s*(.+)$/);
+        if (pair && !q.options) { q.text = pair[1].trim(); q.options = pair[2].trim(); q.answer = pair[2].trim(); }
+        else if (!q.options && q.answer) q.options = q.answer;
+      }
     }
     if (/^a\s+b$/i.test(s.title.trim())) s.title = "Match the following";
   }
@@ -839,8 +844,9 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
   let idx = 0;
   const next = () => idx < usable.length ? usable[idx++] : null;
   const blank = (item) => {
-    const key = item.keys[0];
-    return { key, text: item.s.replace(new RegExp("\\b" + key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b"), "_____") };
+    const key = [...item.keys].sort((a,b)=>((/^[A-Z]/.test(b)-/^[A-Z]/.test(a)) || b.length-a.length))[0];
+    const text = item.s.replace(new RegExp("\\b" + key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b"), "_____");
+    return { key, text: text.includes("_____") ? text : item.s + " _____" };
   };
   const mcq = [], fill = [], tf = [], short = [];
   for (let i = 0; i < nMcq; i++) {
@@ -861,9 +867,10 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
     if (i % 2 === 0) {
       tf.push({ type: "truefalse", marks: 1, text: `True or False: ${item.s}`, options: "", answer: "True", image: "" });
     } else {
-      const key = item.keys[0];
-      const wrong = distractors(key, i * 11 + 5)[0] || "something else";
-      tf.push({ type: "truefalse", marks: 1, text: `True or False: ${item.s.replace(key, wrong)}`, options: "", answer: `False (correct: ${key})`, image: "" });
+      const key = [...item.keys].sort((a,b)=>b.length-a.length)[0];
+      const wrong = distractors(key, i * 11 + 5).find(w=>w.toLowerCase()!==key.toLowerCase()) || "something else";
+      const stmt = item.s.replace(new RegExp("\\b"+key.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b"), wrong);
+      tf.push({ type: "truefalse", marks: 1, text: `True or False: ${stmt}`, options: "", answer: `False (correct: ${key})`, image: "" });
     }
   }
   const thinking = [
@@ -1312,10 +1319,25 @@ function paperFileName() {
   return parts || "Question Paper";
 }
 function exportProblem() {
+  const problems = [];
   const total = totalMarks(), max = Number(state.maxMarks);
-  if (state.maxMarks && !Number.isNaN(max) && total !== max) return `Questions total ${total} marks, but paper says ${max} marks.`;
-  if (state.sections.some(sec=>sec.questions.some(q=>/new question/i.test(q.text)))) return "A question still says 'New question — tap to edit'.";
-  return "";
+  if (state.maxMarks && !Number.isNaN(max) && total !== max) problems.push(`Questions total ${total} marks, but paper says ${max} marks.`);
+  const qs = state.sections.flatMap(sec=>sec.questions.filter(q=>q.text.trim()));
+  if (!qs.length) problems.push("There are no questions yet.");
+  if (qs.some(q=>/new question/i.test(q.text))) problems.push("A question still says 'New question — tap to edit'.");
+  const seen = new Set(), dup = [];
+  qs.forEach(q=>{ const k=q.text.trim().toLowerCase().replace(/\s+/g," "); if(seen.has(k)) dup.push(q.text.trim().slice(0,60)); seen.add(k); });
+  if (dup.length) problems.push("Duplicate question: " + dup[0]);
+  const missing = qs.filter(q=>!String(q.answer||"").trim()).length;
+  if (missing) problems.push(missing + " question(s) have no answer in the answer key.");
+  if (!String(state.school||"").trim()) problems.push("School name is blank.");
+  if (!String(state.subject||"").trim()) problems.push("Subject is blank.");
+  if (state.sections.some(sec=>/^\d+$/.test(String(sec.title||"").trim()))) problems.push("A section title is only a number. Please rename it.");
+  const badMcq = qs.filter(q=>q.type==="mcq" && new Set(String(q.options||"").split("\n").map(x=>x.trim().toLowerCase()).filter(Boolean)).size < 4);
+  if (badMcq.length) problems.push(badMcq.length + " MCQ question(s) do not have 4 different options.");
+  const matchCount = qs.filter(q=>q.type==="match").length;
+  if (matchCount === 1) problems.push("Match the following needs at least 2 pairs.");
+  return problems.join("\n");
 }
 ["btn-print-paper","btn-print-only","pv-pdf","pv-print","btn-word","pv-word","btn-print-key","pv-answers"].forEach(id =>
   document.getElementById(id)?.addEventListener("click", (e) => {
