@@ -871,12 +871,12 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
   for (let i = 0; i < nTf; i++) {
     const item = next(); if(!item) break;
     if (i % 2 === 0) {
-      tf.push({ type: "truefalse", marks: 1, text: `True or False: ${item.s}`, options: "", answer: "True", image: "" });
+      tf.push({ type: "truefalse", marks: 1, text: `${item.s} (   )`, options: "", answer: "True", image: "" });
     } else {
       const key = [...item.keys].sort((a,b)=>b.length-a.length)[0];
       const wrong = distractors(key, i * 11 + 5).find(w=>w.toLowerCase()!==key.toLowerCase()) || "something else";
       const stmt = item.s.replace(new RegExp("\\b"+key.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b"), wrong);
-      tf.push({ type: "truefalse", marks: 1, text: `True or False: ${stmt}`, options: "", answer: `False (correct: ${key})`, image: "" });
+      tf.push({ type: "truefalse", marks: 1, text: `${stmt} (   )`, options: "", answer: `False (correct: ${key})`, image: "" });
     }
   }
   const thinking = [
