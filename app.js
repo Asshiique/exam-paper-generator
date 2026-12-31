@@ -769,7 +769,7 @@ const STOPWORDS = new Set(("the a an and or but if then else of at by for with a
 function lessonSentences(text) {
   return text.replace(/\s+/g, " ").match(/[^.!?]+[.!?]+/g)?.map(x => x.trim())
     .filter(x => { const w = x.split(" ").length;
-      return w >= 5 && w <= 28 &&
+      return w >= 4 && w <= 32 &&
         !/chapter\s*\d|simple notes|notes for class|introduction to|table of contents/i.test(x); }) || [];
 }
 function keywordsOf(sentence) {
@@ -817,7 +817,7 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
     if (!x.keys.length || seenS.has(x.s) || seenK.has(x.keys[0].toLowerCase())) return false;
     seenS.add(x.s); seenK.add(x.keys[0].toLowerCase()); return true;
   });
-  if (usable.length < 4) return null;
+  if (usable.length < 3) return null;
   const allKeys = [...new Set(usable.flatMap(x => x.keys))];
   const pick = (arr, seed) => arr[Math.abs(seed) % arr.length];
   const distractors = (key, seed) => {
