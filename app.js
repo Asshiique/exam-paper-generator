@@ -783,7 +783,7 @@ function keywordsOf(sentence) {
   return words.filter((w, idx) => /^[A-Za-z][A-Za-z'-]*$/.test(w) && /[aeiou]/i.test(w) && !STOPWORDS.has(w.toLowerCase()) &&
     !/(ing|ed|ly)$/i.test(w) &&
     (/^\d/.test(w) || /^[A-Z][a-z]+$/.test(w) ||
-     (w.length >= 4 && w.length <= 12 && !/^(which|where|when|what|with|from|into|about|their|there|these|those|them|then|than|also|very|much|many|more|most|such|only|over|under|after|before|because|through|between)$/i.test(w))));
+     (w.length >= 4 && w.length <= 12 && !/^(which|where|when|what|with|from|into|about|their|there|these|those|them|then|than|also|very|much|many|more|most|such|only|over|under|after|before|because|through|between|their|there|true|false|each|other|many|good|dark)$/i.test(w))));
 }
 function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
   const seed = Math.floor(Math.random()*1000);
@@ -819,8 +819,9 @@ function generateFromLesson(text, totalMarks, level = "normal", lang = "en") {
   const sentences = lessonSentences(text);
   const seenS = new Set(), seenK = new Set();
   sentences.sort(()=>Math.random()-0.5); const usable = sentences.map(s => ({ s, keys: keywordsOf(s) })).filter(x => {
-    if (!x.keys.length || seenS.has(x.s)) return false;
-    seenS.add(x.s); return true;
+    const best = [...x.keys].sort((a,b)=>b.length-a.length)[0].toLowerCase();
+    if (!x.keys.length || seenS.has(x.s) || seenK.has(best)) return false;
+    seenS.add(x.s); seenK.add(best); return true;
   });
   if (usable.length < 3) return null;
   const allKeys = [...new Set(usable.flatMap(x => x.keys))];
